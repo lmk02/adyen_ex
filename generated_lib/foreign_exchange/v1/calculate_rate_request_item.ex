@@ -21,7 +21,7 @@ defmodule AdyenEx.ForeignExchange.V1.CalculateRateRequestItem do
       exchangeSide: {:enum, ["buy", "sell"]},
       sourceAmount: {AdyenEx.ForeignExchange.V1.Amount, :t},
       targetCurrency: :string,
-      type: {:enum, ["splitPayment", "balanceConversion", "transfer", "splitRefund"]}
+      type: {:enum, ["splitPayment", "balanceConversion", "transfer", "splitRefund", "mcpDirect"]}
     ]
   end
 end
