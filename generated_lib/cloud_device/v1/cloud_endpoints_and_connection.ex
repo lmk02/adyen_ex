@@ -39,6 +39,7 @@ defmodule AdyenEx.CloudDevice.V1.CloudEndpointsAndConnection do
       query: query,
       response: [
         {200, {AdyenEx.CloudDevice.V1.ConnectedDevicesResponse, :t}},
+        {308, :null},
         {401, {AdyenEx.CloudDevice.V1.DefaultErrorResponseEntity, :t}},
         {403, {AdyenEx.CloudDevice.V1.DefaultErrorResponseEntity, :t}}
       ],
@@ -78,6 +79,7 @@ defmodule AdyenEx.CloudDevice.V1.CloudEndpointsAndConnection do
       method: :get,
       response: [
         {200, {AdyenEx.CloudDevice.V1.DeviceStatusResponse, :t}},
+        {308, :null},
         {401, {AdyenEx.CloudDevice.V1.DefaultErrorResponseEntity, :t}},
         {403, {AdyenEx.CloudDevice.V1.DefaultErrorResponseEntity, :t}}
       ],
@@ -125,7 +127,7 @@ defmodule AdyenEx.CloudDevice.V1.CloudEndpointsAndConnection do
       body: body,
       method: :post,
       request: [{"application/json", :string}],
-      response: [{200, :string}],
+      response: [{200, :string}, {308, :null}],
       opts: opts
     })
   end
@@ -170,7 +172,7 @@ defmodule AdyenEx.CloudDevice.V1.CloudEndpointsAndConnection do
       body: body,
       method: :post,
       request: [{"application/json", :string}],
-      response: [{200, :string}],
+      response: [{200, :string}, {308, :null}],
       opts: opts
     })
   end
