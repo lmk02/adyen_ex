@@ -134,7 +134,6 @@ defmodule AdyenEx.BalancePlatform.V2.CustomPayoutSchedulesSweeps do
       Possible results:
       - **succeeded**: The sweep payout was completed successfully.
       - **failed**: The sweep payout was not completed due to an error.
-      - **skipped**: The sweep payout was not triggered as expected.
     * `limit`: The number of items returned per page. By default, the response returns 10 items per page.
     * `cursor`: The cursor from the `next` or `previous` pagination link in the previous response.
 
