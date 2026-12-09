@@ -130,9 +130,8 @@ defmodule AdyenEx.BalancePlatform.V2.ManagedPayoutSchedules do
       Possible statuses:
       - **succeeded**: The payout was sent successfully.
       - **failed**: The payout was not sent due to an error.
-      - **skipped**: The payout was not triggered as expected.
       
-      Examples: `results=succeeded`, `results=failed,skipped`
+      Examples: `results=succeeded`, `results=succeeded,failed`
     * `limit`: The number of items returned per page.
       
       Default: **10**

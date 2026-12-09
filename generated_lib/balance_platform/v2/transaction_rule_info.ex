@@ -59,7 +59,7 @@ defmodule AdyenEx.BalancePlatform.V2.TransactionRuleInfo do
       score: {:integer, "int32"},
       startDate: :string,
       status: {:enum, ["active", "inactive"]},
-      type: {:enum, ["allowList", "blockList", "bypass", "maxUsage", "velocity"]}
+      type: {:enum, ["allowList", "blockList", "bypass", "limitUsage", "maxUsage", "velocity"]}
     ]
   end
 end

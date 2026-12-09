@@ -3,7 +3,7 @@ defmodule AdyenEx.CloudDevice.V1.ConnectedDevicesResponse do
   Provides struct and type for a ConnectedDevicesResponse
   """
 
-  @type t :: %__MODULE__{uniqueDeviceIds: [String.t()] | nil}
+  @type t :: %__MODULE__{uniqueDeviceIds: [String.t()]}
 
   defstruct [:uniqueDeviceIds]
 

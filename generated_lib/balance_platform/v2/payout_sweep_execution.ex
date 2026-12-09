@@ -19,7 +19,7 @@ defmodule AdyenEx.BalancePlatform.V2.PayoutSweepExecution do
   def __fields__(:t) do
     [
       id: :string,
-      result: {:enum, ["failed", "succeeded", "skipped"]},
+      result: {:enum, ["failed", "succeeded"]},
       resultDetails: {AdyenEx.BalancePlatform.V2.PayoutSweepExecutionDetails, :t},
       triggeredAt: {:string, "date-time"}
     ]

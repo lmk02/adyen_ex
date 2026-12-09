@@ -25,6 +25,10 @@ defmodule AdyenEx.Transfer.V4.Modification do
       status:
         {:enum,
          [
+           "adviceAuthAdjustmentAuthorised",
+           "adviceAuthAdjustmentRefused",
+           "adviceAuthorised",
+           "adviceRefused",
            "approvalPending",
            "atmWithdrawal",
            "atmWithdrawalReversalPending",
