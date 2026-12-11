@@ -20,6 +20,10 @@ defmodule AdyenEx do
   only the configured services are compiled.
   """
 
+  # mix.exs selects the generated services to compile from this key, but Mix only
+  # recompiles a Hex dependency when a key it read through compile_env changes.
+  Application.compile_env(:adyen_ex, :services)
+
   @doc """
   Returns the library version.
   """
