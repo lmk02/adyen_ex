@@ -63,8 +63,10 @@ defmodule Mix.Tasks.Adyen.Gen do
             end
           end
 
+          if Enum.any?(results, &match?({:error, _}, &1)), do: Mix.raise("Adyen code generation failed")
+
         {:error, reason} ->
-          Mix.shell().error(reason)
+          Mix.raise(reason)
       end
     end
   end
