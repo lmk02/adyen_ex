@@ -2,16 +2,18 @@ defmodule AdyenEx.ClientBodyTest do
   # Not async because Req default options are global
   use ExUnit.Case, async: false
 
-  setup do
-    original = Req.default_options()
-    test_pid = self()
-
-    adapter = fn request ->
-      send(test_pid, {:sent_body, IO.iodata_to_binary(request.body)})
+  defmodule Adapter do
+    @moduledoc false
+    def run(request) do
+      send(self(), {:sent_body, IO.iodata_to_binary(request.body)})
       {request, Req.Response.new(status: 200, body: "{}")}
     end
+  end
 
-    Req.default_options(adapter: adapter)
+  setup do
+    original = Req.default_options()
+
+    Req.default_options(adapter: Adapter)
     on_exit(fn -> Req.default_options(original) end)
   end
 

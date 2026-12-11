@@ -31,8 +31,6 @@ defmodule AdyenEx.Client do
   that can't be decoded, and transport failures such as timeouts return `AdyenEx.Error`.
   """
 
-  require Logger
-
   @doc """
   Execute an HTTP request to the Adyen API.
   """

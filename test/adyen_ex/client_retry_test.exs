@@ -4,16 +4,18 @@ defmodule AdyenEx.ClientRetryTest do
 
   alias AdyenEx.Client
 
-  setup do
-    original = Req.default_options()
-    test_pid = self()
-
-    adapter = fn request ->
-      send(test_pid, :attempt)
+  defmodule Adapter do
+    @moduledoc false
+    def run(request) do
+      send(self(), :attempt)
       {request, Req.Response.new(status: 503, body: "")}
     end
+  end
 
-    Req.default_options(adapter: adapter, retry_delay: 0)
+  setup do
+    original = Req.default_options()
+
+    Req.default_options(adapter: Adapter, retry_delay: 0)
     on_exit(fn -> Req.default_options(original) end)
   end
 
