@@ -48,8 +48,6 @@ config :adyen_ex,
 
   # Service-specific configuration
   CheckoutService: [
-    # Optional: overrides the default `v71` or whatever is inferred from the caller module
-    # version: "v71",
     api_key: System.get_env("ADYEN_CHECKOUT_API_KEY")
   ],
   PayoutService: [

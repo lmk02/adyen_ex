@@ -52,6 +52,16 @@ defmodule AdyenEx.ConfigTest do
     assert Config.latest_version("CheckoutService")
   end
 
+  test "the calling module's version wins over a configured version" do
+    Application.put_env(:adyen_ex, :CheckoutService, version: "v71")
+    assert Config.version("CheckoutService", "v68") == "v68"
+  end
+
+  test "without a module version, a configured version is ignored" do
+    Application.put_env(:adyen_ex, :CheckoutService, version: "v1")
+    assert Config.version("CheckoutService") == Config.latest_version("CheckoutService")
+  end
+
   @prefix "1797a841fbb37ca7-AdyenDemo"
   @live [environment: :live, live_prefix: @prefix]
 

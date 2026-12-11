@@ -101,15 +101,11 @@ defmodule AdyenEx.Config do
   end
 
   @doc """
-  Get the exact version configured for a service, or its latest available.
+  Get the API version for a call: the version of the calling generated module, or the latest available when there is none.
   """
   @spec version(String.t(), String.t() | nil) :: String.t()
-  def version(service_name, fallback_version \\ nil) do
-    service_config = config_for(service_name)
-
-    Keyword.get(service_config, :version) ||
-      fallback_version ||
-      latest_version(resolve_service_name(service_name))
+  def version(service_name, module_version \\ nil) do
+    module_version || latest_version(resolve_service_name(service_name))
   end
 
   @doc """
