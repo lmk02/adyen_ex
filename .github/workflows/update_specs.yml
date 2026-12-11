@@ -14,9 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changes: ${{ steps.check.outputs.changes }}
-      sha: ${{ steps.check.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 1
           sparse-checkout: priv/ADYEN_OPENAPI_SHA
@@ -28,7 +27,6 @@ jobs:
           OLD_SHA=$(cat priv/ADYEN_OPENAPI_SHA 2>/dev/null || echo "")
           NEW_SHA=$(git ls-remote https://github.com/Adyen/adyen-openapi HEAD | cut -f1)
 
-          echo "sha=$NEW_SHA" >> $GITHUB_OUTPUT
           if [ "$OLD_SHA" = "$NEW_SHA" ]; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
@@ -44,7 +42,7 @@ jobs:
       pull-requests: write
       issues: write # gh label create
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
@@ -52,7 +50,8 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/Adyen/adyen-openapi /tmp/adyen-openapi
           rsync -a --delete --exclude='.git' --exclude='yaml' /tmp/adyen-openapi/ priv/specs/
-          echo "${{ needs.check.outputs.sha }}" > priv/ADYEN_OPENAPI_SHA
+          # Record what was cloned, not what the check job saw: upstream may have moved since.
+          git -C /tmp/adyen-openapi rev-parse HEAD > priv/ADYEN_OPENAPI_SHA
 
       # Diff our own working tree instead of upstream history: no deep clone,
       # and it also catches drift where priv/specs fell out of sync with the SHA.
@@ -65,14 +64,14 @@ jobs:
             | tr '\n' ' ')
           echo "list=$SERVICES" >> $GITHUB_OUTPUT
 
-      - uses: erlef/setup-beam@v1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
         id: beam
         with:
           elixir-version: "1.19"
           otp-version: "27"
 
       - name: Cache Mix deps
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             deps
@@ -87,6 +86,15 @@ jobs:
         env:
           SERVICES: ${{ steps.services.outputs.list }}
         run: mix adyen.gen $SERVICES
+
+      # PRs opened with GITHUB_TOKEN don't trigger the CI workflow, so check before opening one.
+      - name: Compile every service and run tests
+        env:
+          MIX_ENV: test
+          ADYEN_SERVICES: all
+        run: |
+          mix compile --warnings-as-errors
+          mix test
 
       # Classify against the generated client surface rather than the specs:
       # this is what consumers actually compile against.
@@ -180,10 +188,12 @@ jobs:
           BUMP: ${{ steps.surface.outputs.bump }}
           ADDED: ${{ steps.surface.outputs.added }}
           REMOVED: ${{ steps.surface.outputs.removed }}
+          SERVICES: ${{ steps.services.outputs.list }}
         run: |
           {
             echo "Automated update of the Adyen OpenAPI specifications."
             echo
+            echo "- Changed specs: ${SERVICES:-none}"
             echo "- Synced \`priv/specs/\` with the latest adyen-openapi commit."
             echo "- Updated \`priv/ADYEN_OPENAPI_SHA\` to track the synced commit."
             echo "- Regenerated changed API clients in \`generated_lib/\` via \`mix adyen.gen\`."
@@ -221,10 +231,11 @@ jobs:
 
       - name: Create Pull Request
         id: cpr
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          title: "chore: update adyen specs (v${{ steps.bump.outputs.version }})"
+          # The squash commit takes this title, so it carries the feat/fix type into release notes.
+          title: "${{ steps.surface.outputs.type }}: update adyen specs (v${{ steps.bump.outputs.version }})"
           body-path: /tmp/pr_body.md
           labels: ${{ steps.surface.outputs.removed != '0' && 'api-removal' || '' }}
           branch: "release/v${{ steps.bump.outputs.version }}"
