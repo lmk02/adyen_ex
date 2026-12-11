@@ -116,15 +116,20 @@ defmodule AdyenEx.Config do
     service_config = config_for(service_name)
 
     key =
-      Keyword.get(opts, :api_key) ||
-        Keyword.get(service_config, :api_key) ||
-        Application.get_env(:adyen_ex, :api_key)
+      Enum.find(
+        [
+          Keyword.get(opts, :api_key),
+          Keyword.get(service_config, :api_key),
+          Application.get_env(:adyen_ex, :api_key)
+        ],
+        &(&1 not in [nil, ""])
+      )
 
     case key do
-      k when is_binary(k) and k != "" ->
+      k when is_binary(k) ->
         k
 
-      k when k in [nil, ""] ->
+      nil ->
         raise ArgumentError,
               "No Adyen API key for #{service_name}. Set `config :adyen_ex, api_key: ...`, " <>
                 "`config :adyen_ex, #{service_name}: [api_key: ...]`, or pass `api_key:` in the request opts."

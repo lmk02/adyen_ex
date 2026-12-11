@@ -62,6 +62,12 @@ defmodule AdyenEx.ConfigTest do
     assert Config.version("CheckoutService") == Config.latest_version("CheckoutService")
   end
 
+  test "an empty service key falls back to the global key" do
+    Application.put_env(:adyen_ex, :CheckoutService, api_key: "")
+    Application.put_env(:adyen_ex, :api_key, "GLOBAL")
+    assert Config.api_key("CheckoutService") == "GLOBAL"
+  end
+
   @prefix "1797a841fbb37ca7-AdyenDemo"
   @live [environment: :live, live_prefix: @prefix]
 
