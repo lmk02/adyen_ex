@@ -30,7 +30,7 @@ defmodule AdyenEx.Checkout.V72.VerifyShopperTaxIdentificationResponse do
     [
       reason: :string,
       reasonCode: :string,
-      result: {:enum, ["VALID", "INVALID", "UNKNOWN", "NOT_REQUIRED"]},
+      result: {:enum, ["valid", "invalid"]},
       taxVerificationReference: :string,
       verifiedShopperTaxIdentification:
         {AdyenEx.Checkout.V72.VerifiedShopperTaxIdentification, :t},

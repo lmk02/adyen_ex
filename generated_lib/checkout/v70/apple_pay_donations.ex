@@ -10,6 +10,7 @@ defmodule AdyenEx.Checkout.V70.ApplePayDonations do
           recurringDetailReference: String.t() | nil,
           sdkData: String.t() | nil,
           storedPaymentMethodId: String.t() | nil,
+          subtype: String.t() | nil,
           type: String.t() | nil
         }
 
@@ -20,6 +21,7 @@ defmodule AdyenEx.Checkout.V70.ApplePayDonations do
     :recurringDetailReference,
     :sdkData,
     :storedPaymentMethodId,
+    :subtype,
     :type
   ]
 
@@ -35,6 +37,7 @@ defmodule AdyenEx.Checkout.V70.ApplePayDonations do
       recurringDetailReference: :string,
       sdkData: :string,
       storedPaymentMethodId: :string,
+      subtype: {:enum, ["express", "sdk"]},
       type: {:const, "applepay"}
     ]
   end
