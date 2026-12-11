@@ -4,7 +4,7 @@
 set -euo pipefail
 
 WORK=$(mktemp -d "${RUNNER_TEMP:-/tmp}/pkgsize.XXXXXX")
-mix hex.build -o "$WORK/adyen_ex.tar"
+mix hex.build -o "$WORK/adyen_ex.tar" > /dev/null
 tar -xf "$WORK/adyen_ex.tar" -C "$WORK" contents.tar.gz
 
 MIB=1048576
