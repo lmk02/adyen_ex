@@ -23,6 +23,12 @@ defmodule AdyenEx.Client do
   Transient failures (timeouts, 408, 429, 5xx) are retried for GET and HEAD only. A retried
   POST can execute twice on Adyen's side, e.g. charge a shopper twice, unless it carries an
   idempotency key. When it does, opt in with `retry: :transient`.
+
+  ## Errors
+
+  Error statuses that an operation's spec documents are decoded into that API version's
+  generated error struct, e.g. `AdyenEx.Checkout.V71.ServiceError`. Other statuses, bodies
+  that can't be decoded, and transport failures such as timeouts return `AdyenEx.Error`.
   """
 
   require Logger
@@ -30,7 +36,7 @@ defmodule AdyenEx.Client do
   @doc """
   Execute an HTTP request to the Adyen API.
   """
-  @spec request(map()) :: {:ok, any()} | {:error, AdyenEx.Error.t()}
+  @spec request(map()) :: {:ok, any()} | {:error, AdyenEx.Error.t() | struct()}
   def request(%{method: method, url: url, opts: opts} = req) do
     body = Map.get(req, :body)
     query = Map.get(req, :query, [])

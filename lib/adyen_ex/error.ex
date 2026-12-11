@@ -2,8 +2,12 @@ defmodule AdyenEx.Error do
   @moduledoc """
   Error struct for Adyen API errors.
 
-  This struct normalizes error responses from across different Adyen APIs (Checkout,
-  Transfers, Balance Platform) into a consistent format.
+  Returned for error statuses an operation's spec doesn't document, bodies that can't be
+  decoded, and transport failures. Documented error statuses come back as the API version's
+  generated error struct instead (see `AdyenEx.Client`).
+
+  This struct normalizes the error formats of the different Adyen APIs (Checkout,
+  Transfers, Balance Platform) into one shape.
 
   ## Fields
 

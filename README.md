@@ -106,6 +106,24 @@ CheckoutV71.Payments.post_payments(request,
 )
 ```
 
+### Errors
+
+The `{:error, reason}` shape depends on the response:
+
+- An error status the operation's spec documents (e.g. Checkout's 400/401/403/422/500) is decoded
+  into that API version's generated error struct, such as `CheckoutV71.ServiceError` or
+  `AdyenEx.BalancePlatform.V2.RestServiceError`.
+- Any other status, a body that can't be decoded, or a transport failure such as a timeout
+  returns `%AdyenEx.Error{}`.
+
+```elixir
+case CheckoutV71.Payments.post_payments(request) do
+  {:ok, payment} -> payment
+  {:error, %CheckoutV71.ServiceError{errorCode: code, message: message}} -> {code, message}
+  {:error, %AdyenEx.Error{status: status, message: message}} -> {status, message}
+end
+```
+
 ## License
 
 MIT
