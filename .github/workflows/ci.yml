@@ -31,3 +31,15 @@ jobs:
       - run: mix format --check-formatted
       - run: mix compile --warnings-as-errors
       - run: mix test
+      - name: Check package size
+        run: |
+          mix hex.build -o /tmp/adyen_ex.tar
+          mkdir /tmp/pkg && tar -xf /tmp/adyen_ex.tar -C /tmp/pkg contents.tar.gz
+          COMPRESSED=$(wc -c < /tmp/adyen_ex.tar)
+          UNCOMPRESSED=$(gzip -dc /tmp/pkg/contents.tar.gz | wc -c)
+          MIB=1048576
+          echo "Package: $((COMPRESSED / MIB)) MiB compressed (limit 16), $((UNCOMPRESSED / MIB)) MiB uncompressed (limit 128)"
+          echo "Package: $((COMPRESSED / MIB)) MiB compressed (limit 16), $((UNCOMPRESSED / MIB)) MiB uncompressed (limit 128)" >> $GITHUB_STEP_SUMMARY
+          if [ "$COMPRESSED" -gt $((12 * MIB)) ] || [ "$UNCOMPRESSED" -gt $((96 * MIB)) ]; then
+            echo "::warning::Hex package is over 75% of a size limit"
+          fi
