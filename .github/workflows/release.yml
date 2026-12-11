@@ -43,9 +43,11 @@ jobs:
           mix deps.get
           mix hex.info adyen_ex "$VERSION" > /dev/null 2>&1 || mix hex.publish --yes
 
+      # The PR body (changed specs, added/removed counts) goes above the generated PR list.
       - name: Tag and create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v${{ steps.version.outputs.version }}
           TARGET: ${{ github.event.pull_request.merge_commit_sha }}
-        run: gh release create "$TAG" --target "$TARGET" --title "$TAG" --generate-notes --latest
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: gh release create "$TAG" --target "$TARGET" --title "$TAG" --notes "$PR_BODY" --generate-notes --latest
