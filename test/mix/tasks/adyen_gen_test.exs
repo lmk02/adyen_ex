@@ -3,8 +3,9 @@ defmodule Mix.Tasks.Adyen.GenTest do
   use ExUnit.Case, async: false
 
   setup do
+    original = Mix.shell()
     Mix.shell(Mix.Shell.Process)
-    on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
+    on_exit(fn -> Mix.shell(original) end)
   end
 
   test "fails when a requested service has no spec" do
