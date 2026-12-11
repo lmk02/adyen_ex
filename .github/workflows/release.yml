@@ -15,60 +15,37 @@ jobs:
       contents: write
 
     steps:
-      - name: Extract version from branch name
-        id: version
-        run: |
-          VERSION=$(echo "${{ github.event.pull_request.head.ref }}" \
-            | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' \
-            | head -n 1)
-          echo "tag=$VERSION" >> $GITHUB_OUTPUT
-
-      - name: Checkout with full history
-        uses: actions/checkout@v4
+      - name: Checkout merge commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          fetch-depth: 0
           ref: ${{ github.event.pull_request.merge_commit_sha }}
 
-      - name: Configure Git
+      # Hex publishes the version in mix.exs, so the tag follows it rather than the branch name.
+      - name: Read version from mix.exs
+        id: version
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          VERSION=$(grep -oE '@version "[0-9]+\.[0-9]+\.[0-9]+"' mix.exs | cut -d'"' -f2)
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Force-move tag to merge commit
-        env:
-          TAG: ${{ steps.version.outputs.tag }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
-        run: |
-          git tag -f "$TAG" "$MERGE_SHA"
-          git push origin -f "refs/tags/$TAG"
-
-      - name: Install git-cliff
-        uses: kenji-miyake/setup-git-cliff@v1
-
-      - name: Generate changelog
-        env:
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          git-cliff --latest --strip all > /tmp/release_notes.md
-
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          gh release create "$TAG" \
-            --title "$TAG" \
-            --notes-file /tmp/release_notes.md \
-            --latest
-
-      - uses: erlef/setup-beam@v1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
         with:
           elixir-version: "1.19"
           otp-version: "27"
 
+      # Publish before tagging, so a failed publish leaves no tag or release behind.
+      # The hex.info check lets a rerun skip a version that already went out.
       - name: Publish to Hex
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           mix deps.get
-          mix hex.publish --yes
+          mix hex.info adyen_ex "$VERSION" > /dev/null 2>&1 || mix hex.publish --yes
+
+      - name: Tag and create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+          TARGET: ${{ github.event.pull_request.merge_commit_sha }}
+        run: gh release create "$TAG" --target "$TARGET" --title "$TAG" --generate-notes --latest
