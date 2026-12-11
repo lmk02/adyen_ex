@@ -46,7 +46,8 @@ defmodule AdyenEx.MixProject do
         end
       end
 
-    generated_paths = Enum.reject(for_result, &is_nil/1)
+    # "all" compiles everything that ships in the package; CI uses it to check every service.
+    generated_paths = if services == ["all"], do: ["generated_lib"], else: Enum.reject(for_result, &is_nil/1)
 
     base_paths ++ generated_paths
   end
