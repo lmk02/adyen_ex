@@ -33,6 +33,17 @@ defmodule AdyenEx.ConfigTest do
     assert Config.api_key("BalancePlatformService") == "GENERIC_ONLY"
   end
 
+  test "raises a clear error when no API key is configured" do
+    assert_raise ArgumentError, ~r/No Adyen API key.*CheckoutService/s, fn ->
+      Config.api_key("CheckoutService")
+    end
+  end
+
+  test "treats an empty API key as missing" do
+    Application.put_env(:adyen_ex, :api_key, "")
+    assert_raise ArgumentError, ~r/No Adyen API key/, fn -> Config.api_key("CheckoutService") end
+  end
+
   test "fetches base URL properly built from JSON specs" do
     assert Config.base_url("CheckoutService", "v71") == "https://checkout-test.adyen.com/v71"
   end

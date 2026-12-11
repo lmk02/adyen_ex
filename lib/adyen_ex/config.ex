@@ -115,7 +115,7 @@ defmodule AdyenEx.Config do
   @doc """
   Get the API key for a specific service.
   """
-  @spec api_key(String.t(), keyword()) :: String.t() | nil
+  @spec api_key(String.t(), keyword()) :: String.t()
   def api_key(service_name, opts \\ []) do
     service_config = config_for(service_name)
 
@@ -125,11 +125,13 @@ defmodule AdyenEx.Config do
         Application.get_env(:adyen_ex, :api_key)
 
     case key do
-      k when is_binary(k) ->
+      k when is_binary(k) and k != "" ->
         k
 
-      nil ->
-        nil
+      k when k in [nil, ""] ->
+        raise ArgumentError,
+              "No Adyen API key for #{service_name}. Set `config :adyen_ex, api_key: ...`, " <>
+                "`config :adyen_ex, #{service_name}: [api_key: ...]`, or pass `api_key:` in the request opts."
 
       _ ->
         raise ArgumentError,

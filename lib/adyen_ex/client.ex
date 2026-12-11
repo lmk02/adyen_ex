@@ -72,7 +72,7 @@ defmodule AdyenEx.Client do
   end
 
   @doc false
-  @spec build_headers(String.t() | nil, keyword()) :: map()
+  @spec build_headers(String.t(), keyword()) :: map()
   def build_headers(api_key, opts) do
     overrides =
       opts
