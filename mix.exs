@@ -63,7 +63,7 @@ defmodule AdyenEx.MixProject do
     [
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib generated_lib priv/specs/json mix.exs README.md LICENSE)
+      files: ~w(lib generated_lib priv/specs/json priv/specs/LICENSE mix.exs README.md LICENSE)
     ]
   end
 

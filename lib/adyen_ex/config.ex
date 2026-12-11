@@ -54,7 +54,7 @@ defmodule AdyenEx.Config do
   if Enum.empty?(@specs) do
     raise "No OpenAPI specs found in #{inspect(@spec_dir)}. " <>
             "Run: git clone https://github.com/Adyen/adyen-openapi /tmp/adyen-openapi && " <>
-            "rsync -a --exclude='.git' /tmp/adyen-openapi/ priv/specs/"
+            "rsync -a --delete /tmp/adyen-openapi/json/ priv/specs/json/"
   end
 
   @latest_versions Map.new(@specs, fn {service, versions} ->
