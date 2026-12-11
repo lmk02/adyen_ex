@@ -10,6 +10,7 @@ defmodule AdyenEx.Checkout.V70.PayWithGoogleDetails do
           recurringDetailReference: String.t() | nil,
           sdkData: String.t() | nil,
           storedPaymentMethodId: String.t() | nil,
+          subtype: String.t() | nil,
           threeDS2SdkVersion: String.t() | nil,
           type: String.t() | nil
         }
@@ -21,6 +22,7 @@ defmodule AdyenEx.Checkout.V70.PayWithGoogleDetails do
     :recurringDetailReference,
     :sdkData,
     :storedPaymentMethodId,
+    :subtype,
     :threeDS2SdkVersion,
     :type
   ]
@@ -37,6 +39,7 @@ defmodule AdyenEx.Checkout.V70.PayWithGoogleDetails do
       recurringDetailReference: :string,
       sdkData: :string,
       storedPaymentMethodId: :string,
+      subtype: {:enum, ["express", "sdk"]},
       threeDS2SdkVersion: :string,
       type: {:const, "paywithgoogle"}
     ]

@@ -22,6 +22,7 @@ defmodule AdyenEx.Checkout.V72.StoredPaymentMethod do
           shopperEmail: String.t() | nil,
           supportedRecurringProcessingModels: [String.t()] | nil,
           supportedShopperInteractions: [String.t()] | nil,
+          transactionLinkId: String.t() | nil,
           type: String.t() | nil
         }
 
@@ -44,6 +45,7 @@ defmodule AdyenEx.Checkout.V72.StoredPaymentMethod do
     :shopperEmail,
     :supportedRecurringProcessingModels,
     :supportedShopperInteractions,
+    :transactionLinkId,
     :type
   ]
 
@@ -71,6 +73,7 @@ defmodule AdyenEx.Checkout.V72.StoredPaymentMethod do
       shopperEmail: :string,
       supportedRecurringProcessingModels: [:string],
       supportedShopperInteractions: [:string],
+      transactionLinkId: :string,
       type: :string
     ]
   end

@@ -14,7 +14,9 @@ defmodule AdyenEx.Checkout.V72.PaymentMethodToStore do
           expiryMonth: String.t() | nil,
           expiryYear: String.t() | nil,
           holderName: String.t() | nil,
+          networkTxReference: String.t() | nil,
           number: String.t() | nil,
+          transactionLinkId: String.t() | nil,
           type: String.t() | nil
         }
 
@@ -29,7 +31,9 @@ defmodule AdyenEx.Checkout.V72.PaymentMethodToStore do
     :expiryMonth,
     :expiryYear,
     :holderName,
+    :networkTxReference,
     :number,
+    :transactionLinkId,
     :type
   ]
 
@@ -49,7 +53,9 @@ defmodule AdyenEx.Checkout.V72.PaymentMethodToStore do
       expiryMonth: :string,
       expiryYear: :string,
       holderName: :string,
+      networkTxReference: :string,
       number: :string,
+      transactionLinkId: :string,
       type: :string
     ]
   end

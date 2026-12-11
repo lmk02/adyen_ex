@@ -4,12 +4,15 @@ defmodule AdyenEx.Checkout.V72.CheckoutSessionPatchSessionRequest do
   """
 
   @type t :: %__MODULE__{
-          amount: AdyenEx.Checkout.V72.SessionAmountUpdate.t(),
+          amount: AdyenEx.Checkout.V72.SessionAmountUpdate.t() | nil,
+          lineItems: [AdyenEx.Checkout.V72.SessionPatchLineItem.t()] | nil,
           payable: boolean | nil,
-          sessionData: String.t()
+          returnUrl: String.t() | nil,
+          sessionData: String.t(),
+          splits: [AdyenEx.Checkout.V72.SessionPatchSplit.t()] | nil
         }
 
-  defstruct [:amount, :payable, :sessionData]
+  defstruct [:amount, :lineItems, :payable, :returnUrl, :sessionData, :splits]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -18,8 +21,11 @@ defmodule AdyenEx.Checkout.V72.CheckoutSessionPatchSessionRequest do
   def __fields__(:t) do
     [
       amount: {AdyenEx.Checkout.V72.SessionAmountUpdate, :t},
+      lineItems: [{AdyenEx.Checkout.V72.SessionPatchLineItem, :t}],
       payable: :boolean,
-      sessionData: :string
+      returnUrl: :string,
+      sessionData: :string,
+      splits: [{AdyenEx.Checkout.V72.SessionPatchSplit, :t}]
     ]
   end
 end
