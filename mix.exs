@@ -63,7 +63,7 @@ defmodule AdyenEx.MixProject do
     [
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib generated_lib priv/specs/json mix.exs README.md LICENSE)
+      files: ~w(lib generated_lib priv/specs/json priv/specs/LICENSE mix.exs README.md LICENSE)
     ]
   end
 
@@ -71,7 +71,6 @@ defmodule AdyenEx.MixProject do
   defp deps do
     [
       {:req, "~> 0.5"},
-      {:jason, "~> 1.4"},
       {:poison, "~> 6.0"},
       {:oapi_generator, "~> 0.4", runtime: false},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},

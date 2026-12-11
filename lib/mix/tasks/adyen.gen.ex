@@ -21,7 +21,7 @@ defmodule Mix.Tasks.Adyen.Gen do
 
       config :adyen_ex,
         services: ["CheckoutService:v71", "PayoutService:v68"],
-        output_path: "lib/adyen" # Optional: default is lib/adyen
+        output_path: "lib/adyen" # Optional: default is generated_lib
 
   The code will be generated from the JSON specifications included in the `:adyen_ex` library.
   """

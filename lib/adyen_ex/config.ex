@@ -54,7 +54,7 @@ defmodule AdyenEx.Config do
   if Enum.empty?(@specs) do
     raise "No OpenAPI specs found in #{inspect(@spec_dir)}. " <>
             "Run: git clone https://github.com/Adyen/adyen-openapi /tmp/adyen-openapi && " <>
-            "rsync -a --exclude='.git' /tmp/adyen-openapi/ priv/specs/"
+            "rsync -a --delete /tmp/adyen-openapi/json/ priv/specs/json/"
   end
 
   @latest_versions Map.new(@specs, fn {service, versions} ->
@@ -101,35 +101,38 @@ defmodule AdyenEx.Config do
   end
 
   @doc """
-  Get the exact version configured for a service, or its latest available.
+  Get the API version for a call: the version of the calling generated module, or the latest available when there is none.
   """
   @spec version(String.t(), String.t() | nil) :: String.t()
-  def version(service_name, fallback_version \\ nil) do
-    service_config = config_for(service_name)
-
-    Keyword.get(service_config, :version) ||
-      fallback_version ||
-      latest_version(resolve_service_name(service_name))
+  def version(service_name, module_version \\ nil) do
+    module_version || latest_version(resolve_service_name(service_name))
   end
 
   @doc """
   Get the API key for a specific service.
   """
-  @spec api_key(String.t(), keyword()) :: String.t() | nil
+  @spec api_key(String.t(), keyword()) :: String.t()
   def api_key(service_name, opts \\ []) do
     service_config = config_for(service_name)
 
     key =
-      Keyword.get(opts, :api_key) ||
-        Keyword.get(service_config, :api_key) ||
-        Application.get_env(:adyen_ex, :api_key)
+      Enum.find(
+        [
+          Keyword.get(opts, :api_key),
+          Keyword.get(service_config, :api_key),
+          Application.get_env(:adyen_ex, :api_key)
+        ],
+        &(&1 not in [nil, ""])
+      )
 
     case key do
       k when is_binary(k) ->
         k
 
       nil ->
-        nil
+        raise ArgumentError,
+              "No Adyen API key for #{service_name}. Set `config :adyen_ex, api_key: ...`, " <>
+                "`config :adyen_ex, #{service_name}: [api_key: ...]`, or pass `api_key:` in the request opts."
 
       _ ->
         raise ArgumentError,

@@ -12,6 +12,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       changes: ${{ steps.check.outputs.changes }}
     steps:
@@ -23,7 +26,16 @@ jobs:
 
       - name: Compare tracked SHA against adyen-openapi HEAD
         id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          OPEN_RELEASES=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json headRefName,isCrossRepository --jq '[.[] | select((.isCrossRepository | not) and (.headRefName | startswith("release/v")))] | length')
+          if [ "$OPEN_RELEASES" -gt 0 ]; then
+            echo "::notice::An open release PR must be merged first; skipping the spec update."
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           OLD_SHA=$(cat priv/ADYEN_OPENAPI_SHA 2>/dev/null || echo "")
           NEW_SHA=$(git ls-remote https://github.com/Adyen/adyen-openapi HEAD | cut -f1)
 
@@ -45,11 +57,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Sync specs into repo
         run: |
           git clone --depth 1 https://github.com/Adyen/adyen-openapi /tmp/adyen-openapi
-          rsync -a --delete --exclude='.git' --exclude='yaml' /tmp/adyen-openapi/ priv/specs/
+          rsync -a --delete /tmp/adyen-openapi/json/ priv/specs/json/
+          cp /tmp/adyen-openapi/LICENSE priv/specs/LICENSE
           # Record what was cloned, not what the check job saw: upstream may have moved since.
           git -C /tmp/adyen-openapi rev-parse HEAD > priv/ADYEN_OPENAPI_SHA
 
@@ -81,6 +95,10 @@ jobs:
       - name: Install Dependencies
         run: mix deps.get
 
+      - name: Prune code for deleted specs
+        run: |
+          mix run -e 'stale = AdyenEx.Generator.stale_locations("generated_lib"); Enum.each(stale, &File.rm_rf!/1); File.write!("/tmp/pruned", Enum.map_join(stale, "", &(&1 <> "\n"))); Enum.each(stale, &IO.puts("Pruned " <> &1))'
+
       - name: Regenerate APIs
         if: steps.services.outputs.list != ''
         env:
@@ -95,6 +113,9 @@ jobs:
         run: |
           mix compile --warnings-as-errors
           mix test
+
+      - name: Check package size
+        run: scripts/check_package_size.sh
 
       # Classify against the generated client surface rather than the specs:
       # this is what consumers actually compile against.
@@ -198,6 +219,9 @@ jobs:
             echo "- Updated \`priv/ADYEN_OPENAPI_SHA\` to track the synced commit."
             echo "- Regenerated changed API clients in \`generated_lib/\` via \`mix adyen.gen\`."
             echo "- Bumped \`mix.exs\` (\`$BUMP\`): $ADDED surface elements added, $REMOVED removed."
+            if [ -s /tmp/pruned ]; then
+              echo "- Removed generated code for deleted specs: $(xargs < /tmp/pruned)"
+            fi
             echo
 
             if [ "$REMOVED" -gt 0 ]; then

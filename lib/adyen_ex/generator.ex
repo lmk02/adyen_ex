@@ -70,6 +70,29 @@ defmodule AdyenEx.Generator do
     end
   end
 
+  @doc """
+  Lists generated `<dir>/<version>` folders under `output_path` that no spec maps to.
+  """
+  @spec stale_locations(Path.t()) :: [Path.t()]
+  def stale_locations(output_path) do
+    wanted =
+      MapSet.new(get_all_services(), fn service ->
+        [name, version] = String.split(service, ":")
+        location(output_path, name, version)
+      end)
+
+    [output_path, "*", "*"]
+    |> Path.join()
+    |> Path.wildcard()
+    |> Enum.filter(&File.dir?/1)
+    |> Enum.reject(&MapSet.member?(wanted, &1))
+    |> Enum.sort()
+  end
+
+  defp location(output_path, service, version) do
+    Path.join([output_path, Macro.underscore(String.replace(service, "Service", "")), version])
+  end
+
   defp process_service(service, version, specs_dir, output_path) do
     filename = "#{service}-#{version}.json"
     spec_path = Path.join(specs_dir, filename)
@@ -84,7 +107,7 @@ defmodule AdyenEx.Generator do
   defp generate_code(service, version, spec_path, base_output_path) do
     clean_name = String.replace(service, "Service", "")
     base_module = Module.concat(["AdyenEx", clean_name, String.capitalize(version)])
-    location = Path.join([base_output_path, Macro.underscore(clean_name), version])
+    location = location(base_output_path, service, version)
     profile_name = String.to_atom("adyen_ex_#{Macro.underscore(service)}_#{version}")
 
     # Register the profile dynamically for oapi_generator

@@ -4,6 +4,6 @@ defmodule AdyenExTest do
   doctest AdyenEx
 
   test "version returns the library version" do
-    assert AdyenEx.version() == "0.1.0"
+    assert AdyenEx.version() == Mix.Project.config()[:version]
   end
 end

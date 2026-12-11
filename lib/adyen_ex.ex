@@ -24,8 +24,11 @@ defmodule AdyenEx do
   # recompiles a Hex dependency when a key it read through compile_env changes.
   Application.compile_env(:adyen_ex, :services)
 
+  @version Mix.Project.config()[:version]
+
   @doc """
   Returns the library version.
   """
-  def version, do: "0.1.0"
+  @spec version() :: String.t()
+  def version, do: @version
 end

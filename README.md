@@ -8,7 +8,7 @@ This SDK provides core HTTP client components plus modules pre-generated from Ad
 
 - **Pre-generated Modules:** All Adyen API modules are pre-generated within the library.
 - **Selective Compilation:** Include only the services and versions you need in your configuration. Only these will be compiled into your application, keeping it lean.
-- **Always Up-to-Date:** Bundles the full Adyen OpenAPI spec repository.
+- **Always Up-to-Date:** Bundles Adyen's OpenAPI JSON specs (with their MIT license), synced nightly.
 
 ## Installation
 
@@ -48,8 +48,6 @@ config :adyen_ex,
 
   # Service-specific configuration
   CheckoutService: [
-    # Optional: overrides the default `v71` or whatever is inferred from the caller module
-    # version: "v71",
     api_key: System.get_env("ADYEN_CHECKOUT_API_KEY")
   ],
   PayoutService: [
@@ -115,6 +113,9 @@ The `{:error, reason}` shape depends on the response:
   `AdyenEx.BalancePlatform.V2.RestServiceError`.
 - Any other status, a body that can't be decoded, or a transport failure such as a timeout
   returns `%AdyenEx.Error{}`.
+
+A missing (nil or empty) API key raises `ArgumentError` before any request is sent, unless the
+request passes its own `x-api-key` or `authorization` header.
 
 ```elixir
 case CheckoutV71.Payments.post_payments(request) do

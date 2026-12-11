@@ -63,10 +63,4 @@ defmodule AdyenEx.ErrorTest do
     assert error.status == 500
     assert error.message == "Internal Server Error"
   end
-
-  test "parses nil body" do
-    # Assuming we add nil handler, or it falls through if not guarded
-    # My current code guards is_map or is_binary.
-    # I should add a catch-all or nil handler.
-  end
 end

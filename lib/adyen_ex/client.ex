@@ -31,8 +31,6 @@ defmodule AdyenEx.Client do
   that can't be decoded, and transport failures such as timeouts return `AdyenEx.Error`.
   """
 
-  require Logger
-
   @doc """
   Execute an HTTP request to the Adyen API.
   """
@@ -45,7 +43,7 @@ defmodule AdyenEx.Client do
     {service_name, expected_version} = detect_context(req)
 
     version = AdyenEx.Config.version(service_name, expected_version)
-    api_key = AdyenEx.Config.api_key(service_name, opts)
+    api_key = api_key_unless_overridden(service_name, opts)
     base_url = AdyenEx.Config.base_url(service_name, version, opts)
 
     request =
@@ -74,12 +72,27 @@ defmodule AdyenEx.Client do
   @doc false
   @spec build_headers(String.t() | nil, keyword()) :: map()
   def build_headers(api_key, opts) do
-    overrides =
-      opts
-      |> Keyword.get(:headers, [])
-      |> Map.new(fn {k, v} -> {k |> to_string() |> String.downcase(), v} end)
+    defaults = %{"content-type" => "application/json"}
+    defaults = if api_key, do: Map.put(defaults, "x-api-key", api_key), else: defaults
 
-    Map.merge(%{"x-api-key" => api_key, "content-type" => "application/json"}, overrides)
+    Map.merge(defaults, header_overrides(opts))
+  end
+
+  defp header_overrides(opts) do
+    opts
+    |> Keyword.get(:headers, [])
+    |> Map.new(fn {k, v} -> {k |> to_string() |> String.downcase(), v} end)
+  end
+
+  # A caller authenticating through their own header needs no configured key.
+  defp api_key_unless_overridden(service_name, opts) do
+    overrides = header_overrides(opts)
+
+    if Map.has_key?(overrides, "x-api-key") or Map.has_key?(overrides, "authorization") do
+      Keyword.get(opts, :api_key)
+    else
+      AdyenEx.Config.api_key(service_name, opts)
+    end
   end
 
   defp detect_context(%{call: {module, _func}}) do
