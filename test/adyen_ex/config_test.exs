@@ -41,9 +41,27 @@ defmodule AdyenEx.ConfigTest do
     assert Config.latest_version("CheckoutService")
   end
 
-  test "replaces test with live in base URL for live environment" do
-    # PaymentService URL from spec has "pal-test.adyen.com"
-    assert Config.base_url("PaymentService", "v68", environment: :live) ==
-             "https://pal-live.adyen.com/pal/servlet/Payment/v68"
+  @prefix "1797a841fbb37ca7-AdyenDemo"
+  @live [environment: :live, live_prefix: @prefix]
+
+  # Expected URLs come from Adyen's live-endpoints docs and the specs' own server lists.
+  for {service, version, opts, url} <- [
+        {"TransactionService", "v4", [], "https://balanceplatform-api-test.adyen.com/btl/api/v4"},
+        {"PaymentsAppService", "v1", [], "https://management-test.adyen.com/v1"},
+        {"SessionAuthenticationService", "v1", @live, "https://authe-live.adyen.com/authe/api/v1"},
+        {"PaymentService", "v68", @live, "https://#{@prefix}-pal-live.adyenpayments.com/pal/servlet/Payment/v68"},
+        {"SessionService", "v68", @live, "https://#{@prefix}-checkout-live.adyenpayments.com/checkout/possdk/v68"},
+        {"CheckoutService", "v71", @live, "https://#{@prefix}-checkout-live.adyenpayments.com/checkout/v71"},
+        {"BalancePlatformService", "v2", @live, "https://balanceplatform-api-live.adyen.com/bcl/v2"}
+      ] do
+    test "#{service} #{version} #{Keyword.get(opts, :environment, :test)} base URL" do
+      assert Config.base_url(unquote(service), unquote(version), unquote(opts)) == unquote(url)
+    end
+  end
+
+  test "live classic pal calls require a live_prefix" do
+    assert_raise ArgumentError, ~r/live_prefix/, fn ->
+      Config.base_url("PaymentService", "v68", environment: :live)
+    end
   end
 end
