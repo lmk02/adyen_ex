@@ -150,6 +150,9 @@ defmodule AdyenEx.Client do
     Keyword.put(opts, :body, json)
   end
 
+  # Poison encodes these as ISO 8601; taking them apart like other structs would not.
+  defp drop_nils(%mod{} = value) when mod in [Date, DateTime, NaiveDateTime, Time], do: value
+
   defp drop_nils(%_{} = struct) do
     struct
     |> Map.from_struct()
