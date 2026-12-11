@@ -24,17 +24,15 @@ defmodule AdyenEx.Config do
         [service, version_str] ->
           json = File.read!(path)
 
-          url =
-            case Regex.run(~r/"servers"\s*:\s*\[\s*\{\s*"url"\s*:\s*"([^"]+)"/, json) do
-              [_, u] ->
-                u
-
-              _ ->
-                case Regex.run(~r/"url"\s*:\s*"([^"]+)"/, json) do
-                  [_, u] -> u
-                  _ -> nil
-                end
+          urls =
+            case Regex.run(~r/"servers"\s*:\s*\[(.*?)\]/s, json) do
+              [_, servers] -> ~r/"url"\s*:\s*"([^"]+)"/ |> Regex.scan(servers, capture: :all_but_first) |> List.flatten()
+              _ -> []
             end
+
+          # Some specs list their live server first, so pick each environment's by name.
+          url = Enum.find(urls, List.first(urls), &(&1 =~ ~r/\btest\b/))
+          live_url = Enum.find(urls, &String.contains?(&1, "-live."))
 
           version_num =
             case Regex.run(~r/v(\d+)/, version_str) do
@@ -43,7 +41,7 @@ defmodule AdyenEx.Config do
             end
 
           service_map = Map.get(acc, service, %{})
-          service_map = Map.put(service_map, version_str, %{url: url, num: version_num})
+          service_map = Map.put(service_map, version_str, %{url: url, live_url: live_url, num: version_num})
           Map.put(acc, service, service_map)
 
         _ ->
@@ -68,11 +66,11 @@ defmodule AdyenEx.Config do
 
   for {service, versions} <- @specs do
     for {version, info} <- versions do
-      defp base_url_from_spec(unquote(service), unquote(version)), do: unquote(info.url)
+      defp spec_urls(unquote(service), unquote(version)), do: unquote({info.url, info.live_url})
     end
   end
 
-  defp base_url_from_spec(_, _), do: nil
+  defp spec_urls(_, _), do: nil
 
   @doc """
   Get the latest version available in the OpenAPI specs for a given service.
@@ -172,29 +170,32 @@ defmodule AdyenEx.Config do
         Keyword.get(service_config, :live_prefix) ||
         Application.get_env(:adyen_ex, :live_prefix)
 
-    case {resolved_name, env, prefix} do
-      {"CheckoutService", :live, nil} ->
-        raise ArgumentError,
-              "live_prefix is required for live Checkout API. " <>
-                "Get this from your Adyen Customer Area under Developers > API URLs."
-
-      {"CheckoutService", :live, p} ->
-        "https://#{p}-checkout-live.adyenpayments.com/checkout/#{version}"
-
-      # Default behavior retrieves the test URL extracted statically from the OpenAPI schemas mapping
-      {resolved, :live, _} ->
-        case base_url_from_spec(resolved, version) do
-          nil -> raise ArgumentError, "No base URL found for #{resolved} version #{version}"
-          url -> String.replace(url, "test", "live")
-        end
-
-      {resolved, _, _} ->
-        case base_url_from_spec(resolved, version) do
-          nil -> raise ArgumentError, "No base URL found for #{resolved} version #{version}"
-          url -> url
-        end
+    case {spec_urls(resolved_name, version), env} do
+      {nil, _} -> raise ArgumentError, "No base URL found for #{resolved_name} version #{version}"
+      {{test_url, _}, :test} -> test_url
+      {{_, live_url}, :live} when is_binary(live_url) -> live_url
+      {{test_url, nil}, :live} -> live_url(test_url, resolved_name, prefix)
     end
   end
+
+  # Adyen documents these live hosts only with the account's URL prefix.
+  defp live_url("https://pal-test.adyen.com" <> path, service, prefix),
+    do: "https://#{require_prefix!(prefix, service)}-pal-live.adyenpayments.com" <> path
+
+  defp live_url("https://checkout-test.adyen.com" <> path, service, prefix),
+    do:
+      "https://#{require_prefix!(prefix, service)}-checkout-live.adyenpayments.com/checkout" <>
+        String.replace_prefix(path, "/checkout", "")
+
+  defp live_url(test_url, _service, _prefix), do: String.replace(test_url, "test", "live")
+
+  defp require_prefix!(nil, service) do
+    raise ArgumentError,
+          "live_prefix is required for live #{service} calls. " <>
+            "Get this from your Adyen Customer Area under Developers > API URLs."
+  end
+
+  defp require_prefix!(prefix, _service), do: prefix
 
   defp config_for(service_name) do
     atom_name = String.to_existing_atom(service_name)

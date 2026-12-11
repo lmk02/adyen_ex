@@ -41,6 +41,11 @@ config :adyen_ex,
   # Global fallback API key (optional)
   api_key: System.get_env("ADYEN_API_KEY"),
 
+  # Live calls. Checkout and the classic pal services (Payment, Payout, Recurring, ...) also need
+  # your URL prefix from the Customer Area under Developers > API URLs.
+  # environment: :live,
+  # live_prefix: System.get_env("ADYEN_LIVE_PREFIX"),
+
   # Service-specific configuration
   CheckoutService: [
     # Optional: overrides the default `v71` or whatever is inferred from the caller module
