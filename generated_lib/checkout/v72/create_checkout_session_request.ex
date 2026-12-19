@@ -63,6 +63,7 @@ defmodule AdyenEx.Checkout.V72.CreateCheckoutSessionRequest do
           storeFiltrationMode: String.t() | nil,
           storePaymentMethod: boolean | nil,
           storePaymentMethodMode: String.t() | nil,
+          taxCalculation: AdyenEx.Checkout.V72.BrTaxCalculation.t() | nil,
           telephoneNumber: String.t() | nil,
           themeId: String.t() | nil,
           thirdPartyTokenRedundancyInfo:
@@ -132,6 +133,7 @@ defmodule AdyenEx.Checkout.V72.CreateCheckoutSessionRequest do
     :storeFiltrationMode,
     :storePaymentMethod,
     :storePaymentMethodMode,
+    :taxCalculation,
     :telephoneNumber,
     :themeId,
     :thirdPartyTokenRedundancyInfo,
@@ -205,6 +207,7 @@ defmodule AdyenEx.Checkout.V72.CreateCheckoutSessionRequest do
       storeFiltrationMode: {:enum, ["exclusive", "inclusive", "skipFilter"]},
       storePaymentMethod: :boolean,
       storePaymentMethodMode: {:enum, ["askForConsent", "disabled", "enabled"]},
+      taxCalculation: {AdyenEx.Checkout.V72.BrTaxCalculation, :t},
       telephoneNumber: :string,
       themeId: :string,
       thirdPartyTokenRedundancyInfo: {AdyenEx.Checkout.V72.ThirdPartyTokenRedundancyInfo, :t},

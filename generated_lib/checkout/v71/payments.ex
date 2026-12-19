@@ -210,7 +210,9 @@ defmodule AdyenEx.Checkout.V71.Payments do
   @spec post_sessions(
           body :: AdyenEx.Checkout.V71.CreateCheckoutSessionRequest.t(),
           opts :: keyword
-        ) :: {:ok, AdyenEx.Checkout.V71.CreateCheckoutSessionResponse.t()} | :error
+        ) ::
+          {:ok, AdyenEx.Checkout.V71.CreateCheckoutSessionResponse.t()}
+          | {:error, AdyenEx.Checkout.V71.ServiceError.t()}
   def post_sessions(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -221,7 +223,10 @@ defmodule AdyenEx.Checkout.V71.Payments do
       body: body,
       method: :post,
       request: [{"application/json", {AdyenEx.Checkout.V71.CreateCheckoutSessionRequest, :t}}],
-      response: [{201, {AdyenEx.Checkout.V71.CreateCheckoutSessionResponse, :t}}],
+      response: [
+        {201, {AdyenEx.Checkout.V71.CreateCheckoutSessionResponse, :t}},
+        {422, {AdyenEx.Checkout.V71.ServiceError, :t}}
+      ],
       opts: opts
     })
   end
