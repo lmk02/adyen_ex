@@ -4,6 +4,7 @@ defmodule AdyenEx.Management.V1.UpdateCompanyUserRequest do
   """
 
   @type t :: %__MODULE__{
+          accountAccess: AdyenEx.Management.V1.AccountAccess.t() | nil,
           accountGroups: [String.t()] | nil,
           active: boolean | nil,
           associatedMerchantAccounts: [String.t()] | nil,
@@ -15,6 +16,7 @@ defmodule AdyenEx.Management.V1.UpdateCompanyUserRequest do
         }
 
   defstruct [
+    :accountAccess,
     :accountGroups,
     :active,
     :associatedMerchantAccounts,
@@ -31,6 +33,7 @@ defmodule AdyenEx.Management.V1.UpdateCompanyUserRequest do
 
   def __fields__(:t) do
     [
+      accountAccess: {AdyenEx.Management.V1.AccountAccess, :t},
       accountGroups: [:string],
       active: :boolean,
       associatedMerchantAccounts: [:string],

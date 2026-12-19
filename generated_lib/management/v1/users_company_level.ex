@@ -86,6 +86,17 @@ defmodule AdyenEx.Management.V1.UsersCompanyLevel do
 
   Updates user details for the `userId` and the `companyId` identified in the path.
 
+  To change the user's access, include `accountAccess` with all three fields. This replaces all of the user's company, merchant account, and account group access. An empty list removes all assignments of that type. If the request leaves the user with no access, it returns HTTP **422** and makes no changes. Requests with assignments that are invalid, or that your API credential cannot assign, also fail without changes.
+
+  To remove company access:
+  1. Get the user's current `accountAccess`.
+  2. Set `company` to **false**.
+  3. Send the complete object, including the merchant accounts and account groups that the user still needs.
+
+  If two requests update the same user at the same time, the last one applies. `accountAccess` does not change the user's roles.
+
+  If you already use `associatedMerchantAccounts` and `accountGroups`, you can keep using them, but do not combine them with `accountAccess`. If you leave out either list, those assignments do not change. An empty `associatedMerchantAccounts` list removes the merchant accounts assigned directly, but an empty `accountGroups` list keeps the user's account groups.
+
   To make this request, your API credential must have the following [role](https://docs.adyen.com/development-resources/api-credentials#api-permissions):
   * Management API—Users read and write
 
@@ -128,6 +139,10 @@ defmodule AdyenEx.Management.V1.UsersCompanyLevel do
   Create a new user
 
   Creates the user for the `companyId` identified in the path.
+
+  To set the user's access, include `accountAccess` with all three fields. An empty list assigns nothing of that type. The user needs at least one of these: company access, a merchant account, or an account group. Otherwise, the request returns HTTP **422** and the user is not created. If you already use `associatedMerchantAccounts` and `accountGroups`, you can keep using them, but do not combine them with `accountAccess`.
+
+  If you use `associatedMerchantAccounts` and `accountGroups`, and both are empty or not included, the user gets company access. Otherwise, the user gets access only to the merchant accounts and account groups in the request.
 
   To make this request, your API credential must have the following [role](https://docs.adyen.com/development-resources/api-credentials#api-permissions):
   * Management API—Users read and write

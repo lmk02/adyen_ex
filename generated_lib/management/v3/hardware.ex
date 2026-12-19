@@ -4,12 +4,22 @@ defmodule AdyenEx.Management.V3.Hardware do
   """
 
   @type t :: %__MODULE__{
+          accessibility: AdyenEx.Management.V3.Accessibility.t() | nil,
           displayMaximumBackLight: integer | nil,
+          maintenanceInterval: integer | nil,
           resetTotalsHour: integer | nil,
-          restartHour: integer | nil
+          restartHour: integer | nil,
+          volume: AdyenEx.Management.V3.Volume.t() | nil
         }
 
-  defstruct [:displayMaximumBackLight, :resetTotalsHour, :restartHour]
+  defstruct [
+    :accessibility,
+    :displayMaximumBackLight,
+    :maintenanceInterval,
+    :resetTotalsHour,
+    :restartHour,
+    :volume
+  ]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -17,9 +27,12 @@ defmodule AdyenEx.Management.V3.Hardware do
 
   def __fields__(:t) do
     [
+      accessibility: {AdyenEx.Management.V3.Accessibility, :t},
       displayMaximumBackLight: {:integer, "int32"},
+      maintenanceInterval: {:integer, "int32"},
       resetTotalsHour: {:integer, "int32"},
-      restartHour: {:integer, "int32"}
+      restartHour: {:integer, "int32"},
+      volume: {AdyenEx.Management.V3.Volume, :t}
     ]
   end
 end

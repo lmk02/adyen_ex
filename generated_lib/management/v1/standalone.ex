@@ -7,10 +7,19 @@ defmodule AdyenEx.Management.V1.Standalone do
           currencyCode: String.t() | nil,
           enableGratuities: boolean | nil,
           enableStandalone: boolean | nil,
-          merchantReference: String.t() | nil
+          merchantReference: String.t() | nil,
+          showMerchantReference: boolean | nil,
+          showStandalonePaymentButton: boolean | nil
         }
 
-  defstruct [:currencyCode, :enableGratuities, :enableStandalone, :merchantReference]
+  defstruct [
+    :currencyCode,
+    :enableGratuities,
+    :enableStandalone,
+    :merchantReference,
+    :showMerchantReference,
+    :showStandalonePaymentButton
+  ]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -21,7 +30,9 @@ defmodule AdyenEx.Management.V1.Standalone do
       currencyCode: :string,
       enableGratuities: :boolean,
       enableStandalone: :boolean,
-      merchantReference: :string
+      merchantReference: :string,
+      showMerchantReference: :boolean,
+      showStandalonePaymentButton: :boolean
     ]
   end
 end
