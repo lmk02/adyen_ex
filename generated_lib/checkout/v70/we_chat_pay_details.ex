@@ -5,17 +5,31 @@ defmodule AdyenEx.Checkout.V70.WeChatPayDetails do
 
   @type t :: %__MODULE__{
           checkoutAttemptId: String.t() | nil,
+          recurringDetailReference: String.t() | nil,
           sdkData: String.t() | nil,
+          storedPaymentMethodId: String.t() | nil,
           type: String.t() | nil
         }
 
-  defstruct [:checkoutAttemptId, :sdkData, :type]
+  defstruct [
+    :checkoutAttemptId,
+    :recurringDetailReference,
+    :sdkData,
+    :storedPaymentMethodId,
+    :type
+  ]
 
   @doc false
   @spec __fields__(atom) :: keyword
   def __fields__(type \\ :t)
 
   def __fields__(:t) do
-    [checkoutAttemptId: :string, sdkData: :string, type: {:enum, ["wechatpay", "wechatpay_pos"]}]
+    [
+      checkoutAttemptId: :string,
+      recurringDetailReference: :string,
+      sdkData: :string,
+      storedPaymentMethodId: :string,
+      type: {:enum, ["wechatpay", "wechatpay_pos"]}
+    ]
   end
 end

@@ -137,7 +137,10 @@ defmodule AdyenEx.Checkout.V72.PaymentRequest do
           storePaymentMethod: boolean | nil,
           subMerchants: [AdyenEx.Checkout.V72.SubMerchantInfo.t()] | nil,
           surcharge: AdyenEx.Checkout.V72.Surcharge.t() | nil,
-          taxCalculation: AdyenEx.Checkout.V72.TokenizedTaxCalculation.t() | nil,
+          taxCalculation:
+            AdyenEx.Checkout.V72.BrTaxCalculation.t()
+            | AdyenEx.Checkout.V72.TokenizedTaxCalculation.t()
+            | nil,
           telephoneNumber: String.t() | nil,
           thirdPartyTokenRedundancyInfo:
             AdyenEx.Checkout.V72.ThirdPartyTokenRedundancyInfo.t() | nil,
@@ -367,7 +370,12 @@ defmodule AdyenEx.Checkout.V72.PaymentRequest do
       storePaymentMethod: :boolean,
       subMerchants: [{AdyenEx.Checkout.V72.SubMerchantInfo, :t}],
       surcharge: {AdyenEx.Checkout.V72.Surcharge, :t},
-      taxCalculation: {AdyenEx.Checkout.V72.TokenizedTaxCalculation, :t},
+      taxCalculation:
+        {:union,
+         [
+           {AdyenEx.Checkout.V72.BrTaxCalculation, :t},
+           {AdyenEx.Checkout.V72.TokenizedTaxCalculation, :t}
+         ]},
       telephoneNumber: :string,
       thirdPartyTokenRedundancyInfo: {AdyenEx.Checkout.V72.ThirdPartyTokenRedundancyInfo, :t},
       threeDS2RequestData: {AdyenEx.Checkout.V72.ThreeDs2RequestFields, :t},

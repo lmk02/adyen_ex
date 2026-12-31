@@ -4,6 +4,7 @@ defmodule AdyenEx.Management.V3.CreateCompanyUserRequest do
   """
 
   @type t :: %__MODULE__{
+          accountAccess: AdyenEx.Management.V3.AccountAccess.t() | nil,
           accountGroups: [String.t()] | nil,
           associatedMerchantAccounts: [String.t()] | nil,
           email: String.t(),
@@ -15,6 +16,7 @@ defmodule AdyenEx.Management.V3.CreateCompanyUserRequest do
         }
 
   defstruct [
+    :accountAccess,
     :accountGroups,
     :associatedMerchantAccounts,
     :email,
@@ -31,6 +33,7 @@ defmodule AdyenEx.Management.V3.CreateCompanyUserRequest do
 
   def __fields__(:t) do
     [
+      accountAccess: {AdyenEx.Management.V3.AccountAccess, :t},
       accountGroups: [:string],
       associatedMerchantAccounts: [:string],
       email: :string,

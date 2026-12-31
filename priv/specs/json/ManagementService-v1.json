@@ -3732,7 +3732,7 @@
       "post" : {
         "tags" : [ "Users - company level" ],
         "summary" : "Create a new user",
-        "description" : "Creates the user for the `companyId` identified in the path.\n\nTo make this request, your API credential must have the following [role](https://docs.adyen.com/development-resources/api-credentials#api-permissions):\n* Management API—Users read and write\n",
+        "description" : "Creates the user for the `companyId` identified in the path.\n\nTo set the user's access, include `accountAccess` with all three fields. An empty list assigns nothing of that type. The user needs at least one of these: company access, a merchant account, or an account group. Otherwise, the request returns HTTP **422** and the user is not created. If you already use `associatedMerchantAccounts` and `accountGroups`, you can keep using them, but do not combine them with `accountAccess`.\n\nIf you use `associatedMerchantAccounts` and `accountGroups`, and both are empty or not included, the user gets company access. Otherwise, the user gets access only to the merchant accounts and account groups in the request.\n\nTo make this request, your API credential must have the following [role](https://docs.adyen.com/development-resources/api-credentials#api-permissions):\n* Management API—Users read and write\n",
         "operationId" : "post-companies-companyId-users",
         "parameters" : [ {
           "name" : "companyId",
@@ -3812,7 +3812,7 @@
             }
           },
           "422" : {
-            "description" : "Unprocessable Entity - a request validation error.",
+            "description" : "Unprocessable Entity - a request validation error, including an `accountAccess` object that leaves the user with no access. The user is not created.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3941,7 +3941,7 @@
       "patch" : {
         "tags" : [ "Users - company level" ],
         "summary" : "Update user details",
-        "description" : "Updates user details for the `userId` and the `companyId` identified in the path.\n\nTo make this request, your API credential must have the following [role](https://docs.adyen.com/development-resources/api-credentials#api-permissions):\n* Management API—Users read and write\n",
+        "description" : "Updates user details for the `userId` and the `companyId` identified in the path.\n\nTo change the user's access, include `accountAccess` with all three fields. This replaces all of the user's company, merchant account, and account group access. An empty list removes all assignments of that type. If the request leaves the user with no access, it returns HTTP **422** and makes no changes. Requests with assignments that are invalid, or that your API credential cannot assign, also fail without changes.\n\nTo remove company access:\n1. Get the user's current `accountAccess`.\n2. Set `company` to **false**.\n3. Send the complete object, including the merchant accounts and account groups that the user still needs.\n\nIf two requests update the same user at the same time, the last one applies. `accountAccess` does not change the user's roles.\n\nIf you already use `associatedMerchantAccounts` and `accountGroups`, you can keep using them, but do not combine them with `accountAccess`. If you leave out either list, those assignments do not change. An empty `associatedMerchantAccounts` list removes the merchant accounts assigned directly, but an empty `accountGroups` list keeps the user's account groups.\n\nTo make this request, your API credential must have the following [role](https://docs.adyen.com/development-resources/api-credentials#api-permissions):\n* Management API—Users read and write\n",
         "operationId" : "patch-companies-companyId-users-userId",
         "parameters" : [ {
           "name" : "companyId",
@@ -3969,6 +3969,20 @@
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/UpdateCompanyUserRequest"
+              },
+              "examples" : {
+                "replace-access-account-group-only" : {
+                  "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-account-group-only"
+                },
+                "replace-access-company-and-merchant" : {
+                  "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-company-and-merchant"
+                },
+                "replace-access-company-only" : {
+                  "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-company-only"
+                },
+                "replace-access-merchant-only" : {
+                  "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-merchant-only"
+                }
               }
             }
           }
@@ -3980,6 +3994,20 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CompanyUser"
+                },
+                "examples" : {
+                  "replace-access-account-group-only" : {
+                    "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-account-group-only-200"
+                  },
+                  "replace-access-company-and-merchant" : {
+                    "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-company-and-merchant-200"
+                  },
+                  "replace-access-company-only" : {
+                    "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-company-only-200"
+                  },
+                  "replace-access-merchant-only" : {
+                    "$ref" : "#/components/examples/patch-companies-companyId-users-userId-replace-access-merchant-only-200"
+                  }
                 }
               }
             }
@@ -4039,7 +4067,7 @@
             }
           },
           "422" : {
-            "description" : "Unprocessable Entity - a request validation error.",
+            "description" : "Unprocessable Entity - a request validation error, including an `accountAccess` object that leaves the user with no access.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -15194,15 +15222,12 @@
         }, {
           "name" : "goal",
           "in" : "query",
-          "description" : "One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: `unsdg_<number>`, for example, `&goal=unsdg_6&goal=unsdg_2`.",
+          "description" : "One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: `unsdg_<number>`, for example, `?goal=unsdg_6,unsdg_2`.",
           "required" : false,
           "style" : "form",
-          "explode" : true,
+          "explode" : false,
           "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
+            "type" : "string"
           }
         } ],
         "requestBody" : {
@@ -19541,6 +19566,47 @@
           }
         }
       },
+      "Accessibility" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "showAccessibilityButton" : {
+            "type" : "boolean",
+            "description" : "Indicates whether the terminal shows the accessibility button on payment-related screens to turn on accessibility mode. Requires `supportAccessibility` to be **true**.",
+            "nullable" : true
+          },
+          "supportAccessibility" : {
+            "type" : "boolean",
+            "description" : "Indicates whether accessibility support is enabled on the terminal so accessibility mode can be turned on during payments.",
+            "nullable" : true
+          }
+        }
+      },
+      "AccountAccess" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "accountGroups" : {
+            "type" : "array",
+            "description" : "The account groups assigned to the user. In a request, an empty list means no account groups are assigned.",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "company" : {
+            "type" : "boolean",
+            "description" : "Indicates if the user has access to the company account and all its merchant accounts. In an update request, set to **false** to remove company access."
+          },
+          "merchantAccounts" : {
+            "type" : "array",
+            "description" : "The merchant accounts assigned directly to the user. In a request, an empty list means no merchant accounts are assigned directly.",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "accountGroups", "company", "merchantAccounts" ]
+      },
       "AdditionalCommission" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -19683,7 +19749,7 @@
         "properties" : {
           "supportEmail" : {
             "type" : "string",
-            "description" : "Support Email"
+            "description" : "Your customer support email address, used by Afterpay as your support contact. Use a real support email address that you monitor. Do not use a placeholder, no-reply, internal, or personal email address."
           },
           "supportUrl" : {
             "type" : "string",
@@ -19698,7 +19764,7 @@
         "properties" : {
           "supportEmail" : {
             "type" : "string",
-            "description" : "Support Email"
+            "description" : "Your customer support email address, used by Afterpay as your support contact. Use a real support email address that you monitor. Do not use a placeholder, no-reply, internal, or personal email address."
           },
           "supportUrl" : {
             "type" : "string",
@@ -20132,43 +20198,6 @@
           }
         }
       },
-      "BoncardInfo" : {
-        "type" : "object",
-        "additionalProperties" : false,
-        "properties" : {
-          "terminalId" : {
-            "type" : "string",
-            "description" : "The TerminalID that Boncard assigns to the merchant. Format: 6 to 10 alphanumeric characters.\nExample: 5Z6G8PV9.",
-            "maxLength" : 10,
-            "minLength" : 6,
-            "pattern" : "^[A-Za-z0-9]{6,10}$"
-          }
-        },
-        "required" : [ "terminalId" ]
-      },
-      "BoncardResponseInfo" : {
-        "type" : "object",
-        "additionalProperties" : false,
-        "properties" : {
-          "terminalId" : {
-            "type" : "string",
-            "description" : "The TerminalID that Boncard assigns to the merchant. Format: 6 to 10 alphanumeric characters.\nExample: 5Z6G8PV9."
-          }
-        }
-      },
-      "BoncardUpdateInfo" : {
-        "type" : "object",
-        "additionalProperties" : false,
-        "properties" : {
-          "terminalId" : {
-            "type" : "string",
-            "description" : "The TerminalID that Boncard assigns to the merchant. Format: 6 to 10 alphanumeric characters.\nExample: 5Z6G8PV9.",
-            "maxLength" : 10,
-            "minLength" : 6,
-            "pattern" : "^[A-Za-z0-9]{6,10}$"
-          }
-        }
-      },
       "BillingEntitiesResponse" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -20205,6 +20234,43 @@
           "taxId" : {
             "type" : "string",
             "description" : "The tax number of the billing entity."
+          }
+        }
+      },
+      "BoncardInfo" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "terminalId" : {
+            "type" : "string",
+            "description" : "The TerminalID that Boncard assigns to the merchant. Format: 6 to 10 alphanumeric characters.\nExample: 5Z6G8PV9.",
+            "maxLength" : 10,
+            "minLength" : 6,
+            "pattern" : "^[A-Za-z0-9]{6,10}$"
+          }
+        },
+        "required" : [ "terminalId" ]
+      },
+      "BoncardResponseInfo" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "terminalId" : {
+            "type" : "string",
+            "description" : "The TerminalID that Boncard assigns to the merchant. Format: 6 to 10 alphanumeric characters.\nExample: 5Z6G8PV9."
+          }
+        }
+      },
+      "BoncardUpdateInfo" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "terminalId" : {
+            "type" : "string",
+            "description" : "The TerminalID that Boncard assigns to the merchant. Format: 6 to 10 alphanumeric characters.\nExample: 5Z6G8PV9.",
+            "maxLength" : 10,
+            "minLength" : 6,
+            "pattern" : "^[A-Za-z0-9]{6,10}$"
           }
         }
       },
@@ -20461,6 +20527,10 @@
             "$ref" : "#/components/schemas/Links",
             "description" : "References to resources connected with this user."
           },
+          "accountAccess" : {
+            "$ref" : "#/components/schemas/AccountAccess",
+            "description" : "The company, merchant account, and account group access assigned directly to the user. Unlike `associatedMerchantAccounts`, `merchantAccounts` does not include merchant accounts from account groups, but does include merchant accounts that company access already covers."
+          },
           "accountGroups" : {
             "type" : "array",
             "description" : "The list of [account groups](https://docs.adyen.com/account/account-structure#account-groups) associated with this user.",
@@ -20558,6 +20628,15 @@
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
+          "sim2Apn" : {
+            "type" : "string",
+            "description" : "The Access Point Name (APN) that the terminal uses to connect to the mobile network through the SIM card in its second SIM slot. Use this setting when configuring a third-party SIM card. For more information, see [activating a third-party SIM card](https://docs.adyen.com/point-of-sale/design-your-integration/network-and-connectivity/cellular-failover#activating-a-third-party-sim-card).",
+            "example" : "example.apn",
+            "maxLength" : 100,
+            "minLength" : 1,
+            "pattern" : "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "nullable" : true
+          },
           "simcardStatus" : {
             "type" : "string",
             "description" : "Indicates the status of the SIM card in the payment terminal. Can be updated and received only at terminal level, and only for models that support cellular connectivity.\n\nPossible values:\n* **ACTIVATED**: the SIM card is activated. Cellular connectivity may still need to be enabled on the terminal itself, in the **Network** settings.\n* **INVENTORY**: the SIM card is not activated. The terminal can't use cellular connectivity.",
@@ -20787,6 +20866,10 @@
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
+          "accountAccess" : {
+            "$ref" : "#/components/schemas/AccountAccess",
+            "description" : "The company, merchant account, and account group access to give the user. Include all three fields. An empty list assigns nothing of that type. If the request leaves the user with no access, it returns HTTP **422**. If you already use `associatedMerchantAccounts` and `accountGroups`, you can keep using them, but do not combine them with this object."
+          },
           "accountGroups" : {
             "type" : "array",
             "description" : "The list of [account groups](https://docs.adyen.com/account/account-structure#account-groups) associated with this user.",
@@ -20842,6 +20925,10 @@
           "_links" : {
             "$ref" : "#/components/schemas/Links",
             "description" : "References to resources connected with this user."
+          },
+          "accountAccess" : {
+            "$ref" : "#/components/schemas/AccountAccess",
+            "description" : "The company, merchant account, and account group access assigned directly to the user. Unlike `associatedMerchantAccounts`, `merchantAccounts` does not include merchant accounts from account groups, but does include merchant accounts that company access already covers."
           },
           "accountGroups" : {
             "type" : "array",
@@ -20936,7 +21023,7 @@
           },
           "filterMerchantAccountType" : {
             "type" : "string",
-            "description" : "Shows how merchant accounts are filtered when configuring the webhook. \n\nPossible values:\n*  **allAccounts** : Includes all merchant accounts, and does not require specifying `filterMerchantAccounts`.\n*  **includeAccounts** : The webhook is configured for the merchant accounts listed in `filterMerchantAccounts`.\n*  **excludeAccounts** : The webhook is not configured for the merchant accounts listed in `filterMerchantAccounts`.\n\n",
+            "description" : "Shows how merchant accounts are filtered when configuring the webhook. \n\nPossible values:\n*  **allAccounts**: Includes all merchant accounts, and does not require specifying `filterMerchantAccounts`.\n*  **includeAccounts**: The webhook is configured for the merchant accounts listed in `filterMerchantAccounts`.\n*  **excludeAccounts**: The webhook is not configured for the merchant accounts listed in `filterMerchantAccounts`.\n\n",
             "enum" : [ "allAccounts", "excludeAccounts", "includeAccounts" ]
           },
           "filterMerchantAccounts" : {
@@ -21422,7 +21509,7 @@
         "properties" : {
           "fnaNumber" : {
             "type" : "string",
-            "description" : "Food and Nutrition Administration (FNA) number for EBT.",
+            "description" : "The seven-digit Food and Nutrition Administration (FNA) number used to accept Electronic Benefits Transfer (EBT) payments.",
             "maxLength" : 7,
             "pattern" : "^[0-9]{7}$"
           }
@@ -21435,7 +21522,7 @@
         "properties" : {
           "fnaNumber" : {
             "type" : "string",
-            "description" : "Food and Nutrition Administration (FNA) number for EBT."
+            "description" : "The seven-digit Food and Nutrition Administration (FNA) number used to accept Electronic Benefits Transfer (EBT) payments."
           }
         }
       },
@@ -21445,7 +21532,7 @@
         "properties" : {
           "fnaNumber" : {
             "type" : "string",
-            "description" : "Food and Nutrition Administration (FNA) number for EBT.",
+            "description" : "The seven-digit Food and Nutrition Administration (FNA) number used to accept Electronic Benefits Transfer (EBT) payments.",
             "maxLength" : 7,
             "pattern" : "^[0-9]{7}$"
           }
@@ -21718,10 +21805,20 @@
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
+          "accessibility" : {
+            "$ref" : "#/components/schemas/Accessibility",
+            "description" : "Accessibility settings for the terminal.",
+            "nullable" : true
+          },
           "displayMaximumBackLight" : {
             "type" : "integer",
             "format" : "int32",
             "description" : "The brightness of the display when the terminal is being used, expressed as a percentage."
+          },
+          "maintenanceInterval" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The time, in minutes, between maintenance calls, when the terminal checks the Adyen platform for pending configuration changes or releases. By default, the maintenance interval is 180 minutes. Minimum value: 15, maximum value: 720."
           },
           "resetTotalsHour" : {
             "type" : "integer",
@@ -21732,6 +21829,11 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "The hour of the day when the terminal is set to reboot to apply the configuration and software updates. By default, the restart hour is at 6:00 AM in the timezone of the terminal. Minimum value: 0, maximum value: 23."
+          },
+          "volume" : {
+            "$ref" : "#/components/schemas/Volume",
+            "description" : "Settings for the volume of terminal sounds.",
+            "nullable" : true
           }
         }
       },
@@ -21992,8 +22094,8 @@
           },
           "region" : {
             "type" : "string",
-            "description" : "The region of operation. For example, **NA**, **EU**, **CH**, **AU**.",
-            "enum" : [ "NA", "EU", "CH", "AU" ],
+            "description" : "The region of operation.\n\nPossible values:\n*  **NA**: North America.\n*  **EU**: Europe.\n*  **CH**: Switzerland.\n*  **AU**: Australia.\n*  **US**: United States.\n*  **CA**: Canada.\n\n",
+            "enum" : [ "NA", "EU", "CH", "AU", "US", "CA" ],
             "maxLength" : 2,
             "minLength" : 2
           },
@@ -22018,8 +22120,8 @@
           },
           "region" : {
             "type" : "string",
-            "description" : "The region of operation.",
-            "enum" : [ "AU", "CH", "EU", "NA" ]
+            "description" : "The region of operation.\n\nPossible values:\n*  **NA**: North America.\n*  **EU**: Europe.\n*  **CH**: Switzerland.\n*  **AU**: Australia.\n*  **US**: United States.\n*  **CA**: Canada.\n\n",
+            "enum" : [ "AU", "CA", "CH", "EU", "NA", "US" ]
           },
           "supportEmail" : {
             "type" : "string",
@@ -22376,14 +22478,14 @@
           },
           "localStoreName" : {
             "type" : "array",
-            "description" : "An array of localized store names. Used for payment method onboarding in Japan.\n\nPossible scripts: **ja-Hani**, **ja-Kana**.",
+            "description" : "An array of localized store names. Used for payment method onboarding in Japan.\n\nAn empty array is valid.\n\nPossible scripts: **ja-Hani**, **ja-Kana**.",
             "items" : {
               "$ref" : "#/components/schemas/LocalStoreName"
             }
           },
           "localizedAddress" : {
             "type" : "array",
-            "description" : "An array of localized addresses. Used for payment method onboarding in Japan.\n\nThe `script` of each address selects which fields it carries, so each locale sends the fields its addresses have.\n\nFor Japanese stores, both **ja-Hani** and **ja-Kana** addresses are required.",
+            "description" : "An array of localized addresses. Used for payment method onboarding in Japan.\n\nAn empty array is valid.\n\nThe `script` of each address selects which fields it carries, so each locale sends the fields its addresses have.\n\nFor Japanese stores, include both a **ja-Hani** and a **ja-Kana** address, or send an empty array.",
             "items" : {
               "discriminator" : {
                 "propertyName" : "script",
@@ -22438,6 +22540,18 @@
           "transactionDescription" : {
             "$ref" : "#/components/schemas/TransactionDescriptionResponseInfo",
             "description" : "Information regarding the transaction description."
+          }
+        }
+      },
+      "ManualKeyEntry" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "maxAmount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The maximum transaction amount that the terminal accepts for [Manual Key Entry (MKE)](https://docs.adyen.com/point-of-sale/enter-payment-manually), specified in [minor units](https://docs.adyen.com/development-resources/currency-codes) of the processing currency. Minimum value: 1, maximum value: 999999999. Example: **10000** for EUR 100.00.",
+            "nullable" : true
           }
         }
       },
@@ -22703,6 +22817,11 @@
             "$ref" : "#/components/schemas/NotificationUrl",
             "description" : "The list of local and public URLs to send display notifications to when using Terminal API."
           },
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "Indicates whether the Adyen Terminal API is enabled. Enabling this setting is required for point-of-sale integrations with local or cloud communications and for Mobile (SoftPOS) point-of-sale solutions. Cloud communications also require WebSockets to be enabled by Adyen. See [Terminal API](https://docs.adyen.com/point-of-sale/design-your-integration/terminal-api).",
+            "nullable" : true
+          },
           "encryptionKey" : {
             "$ref" : "#/components/schemas/Key",
             "description" : "The key you share with Adyen to secure local communications when using Terminal API."
@@ -22912,9 +23031,14 @@
             "description" : "The passcode for referenced and unreferenced refunds on standalone terminals.",
             "maxLength" : 6
           },
+          "screenLockEnabled" : {
+            "type" : "boolean",
+            "description" : "Indicates if a passcode is needed to unlock the terminal after a period of inactivity:\n\n* If **true** and a `screenLockPin` is set, the passcode must be entered.\n* No passcode is needed if **false**, or if **true** and no `screenLockPin` is set.",
+            "nullable" : true
+          },
           "screenLockPin" : {
             "type" : "string",
-            "description" : "The passcode to unlock the terminal screen after a timeout.",
+            "description" : "The passcode to unlock the terminal screen after a period of inactivity.",
             "maxLength" : 6,
             "minLength" : 4
           },
@@ -23109,6 +23233,32 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "manualKeyEntry" : {
+            "$ref" : "#/components/schemas/ManualKeyEntry",
+            "description" : "Settings for Manual Key Entry (MKE).",
+            "nullable" : true
+          },
+          "preAuthorization" : {
+            "$ref" : "#/components/schemas/PreAuthorization",
+            "description" : "Settings for smart pre-authorization.",
+            "nullable" : true
+          },
+          "preferredAlternativePaymentMethod" : {
+            "type" : "string",
+            "description" : "The alternative payment method (such as a QR code wallet) to show as a button on the terminal's payment screen. This lets customers choose that payment method directly, while they can still select a different one from a list. Specify the [payment method variant](https://docs.adyen.com/development-resources/paymentmethodvariant#management-api) as the value. For example, for TWINT specify **twint_pos**. If no value is set, the payment screen shows a button that lets customers view a list from which they can choose an alternative payment method.",
+            "maxLength" : 50,
+            "minLength" : 1
+          },
+          "skipShopperAidSelection" : {
+            "type" : "boolean",
+            "description" : "Indicates if the terminal skips the screen where the shopper selects which payment network on the card to use. This applies to cards with multiple 'applications' such as co-badged cards, combo cards, and debit cards in the US. See [card application selection](https://docs.adyen.com/point-of-sale/aid-selection-rules).\n\n* Set to **true** to make the terminal automatically select an application without prompting the shopper. \n* Set to **false** to let the terminal ask the shopper to select an application.",
+            "nullable" : true
+          },
+          "transactionLimits" : {
+            "$ref" : "#/components/schemas/TransactionLimits",
+            "description" : "Settings for transaction amount limits.",
+            "nullable" : true
           }
         }
       },
@@ -23425,7 +23575,7 @@
             "description" : "The payment method types that were not successfully requested and their corresponding errors.",
             "items" : {
               "type" : "string",
-              "enum" : [ "abrapetite", "abrapetite_credit", "abrapetite_debit", "abrapetite_prepaid", "accel", "ach", "affirm", "afterpaytouch", "alelo", "alipay", "alipay_hk", "alipay_plus", "alipay_plus_alipay_cn", "alipay_plus_alipay_hk", "alipay_plus_dana", "alipay_plus_gcash", "alipay_plus_kakaopay", "alipay_plus_kplus", "alipay_plus_naverpay", "alipay_plus_rabbitlinepay", "alipay_plus_tosspay", "alipay_plus_touchngo", "alipay_plus_truemoney", "alipay_wap", "amex", "ancv", "applepay", "avancard", "avancard_credit", "avancard_debit", "banese_card", "banese_card_credit", "banese_card_debit", "banese_card_prepaid", "bcmc", "blik", "blik_pos", "boncard", "br_schemes", "carnet", "cartebancaire", "cashapp", "clearpay", "clicktopay", "cooper", "cooper_credit", "cooper_debit", "cooper_food_debit", "cooper_meal_debit", "cooper_prepaid", "cooper_private_credit", "cooper_retail_credit", "credtodos", "credtodos_private_credit", "credtodos_private_debit", "cup", "diners", "directdebit_GB", "discover", "ebanking_FI", "ebt", "eft_directdebit_CA", "eftpos_australia", "elo", "elocredit", "elodebit", "girocard", "givex", "googlepay", "green_card", "green_card_credit", "green_card_debit", "green_card_food_prepaid", "green_card_meal_prepaid", "green_card_prepaid", "hiper", "hipercard", "ideal", "interac_card", "jcb", "klarna", "klarna_account", "klarna_b2b", "klarna_paynow", "le_card", "le_card_credit", "le_card_debit", "maestro", "maestro_usa", "maxifrota", "maxifrota_prepaid", "mbway", "mc", "mcdebit", "mealVoucher_FR", "megaleve", "megaleve_credit", "megaleve_debit", "mobilepay", "multibanco", "nutricash", "nutricash_prepaid", "nyce", "onlineBanking_PL", "paybybank", "paybybank_plaid", "paybybank_plaid_ca", "payme", "payme_pos", "paynow", "paynow_pos", "paypal", "payto", "personal_card", "personal_card_credit", "personal_card_debit", "pix", "pulse", "romcard", "romcard_credit", "romcard_debit", "senff", "senff_credit", "sepadirectdebit", "sodexo", "star", "svs", "swish", "ticket", "todo_giftcard", "trustly", "twint", "twint_pos", "up_brazil", "up_brazil_credit", "up_brazil_debit", "up_brazil_prepaid", "vale_refeicao", "vale_refeicao_prepaid", "valuelink", "vegas_card", "vegas_card_credit", "vegas_card_debit", "vero_card", "vero_card_credit", "vero_card_debit", "vero_card_prepaid", "vipps", "visa", "visadebit", "vpay", "wechatpay", "wechatpay_pos", "wero" ]
+              "enum" : [ "abrapetite", "abrapetite_credit", "abrapetite_debit", "abrapetite_prepaid", "accel", "ach", "affirm", "afterpaytouch", "alelo", "alipay", "alipay_hk", "alipay_plus", "alipay_plus_alipay_cn", "alipay_plus_alipay_hk", "alipay_plus_dana", "alipay_plus_gcash", "alipay_plus_kakaopay", "alipay_plus_kplus", "alipay_plus_naverpay", "alipay_plus_rabbitlinepay", "alipay_plus_tosspay", "alipay_plus_touchngo", "alipay_plus_truemoney", "alipay_wap", "amex", "ancv", "applepay", "avancard", "avancard_credit", "avancard_debit", "banese_card", "banese_card_credit", "banese_card_debit", "banese_card_prepaid", "bcmc", "blik", "blik_pos", "boncard", "br_schemes", "carnet", "cartebancaire", "cashapp", "clearpay", "clicktopay", "cooper", "cooper_credit", "cooper_debit", "cooper_food_debit", "cooper_meal_debit", "cooper_prepaid", "cooper_private_credit", "cooper_retail_credit", "credtodos", "credtodos_private_credit", "credtodos_private_debit", "cup", "diners", "directdebit_AU", "directdebit_GB", "discover", "ebanking_FI", "ebt", "eft_directdebit_CA", "eftpos_australia", "elo", "elocredit", "elodebit", "girocard", "givex", "googlepay", "green_card", "green_card_credit", "green_card_debit", "green_card_food_prepaid", "green_card_meal_prepaid", "green_card_prepaid", "hiper", "hipercard", "ideal", "interac_card", "jcb", "klarna", "klarna_account", "klarna_b2b", "klarna_paynow", "le_card", "le_card_credit", "le_card_debit", "maestro", "maestro_usa", "maxifrota", "maxifrota_prepaid", "mbway", "mc", "mcdebit", "mealVoucher_FR", "megaleve", "megaleve_credit", "megaleve_debit", "mobilepay", "multibanco", "nutricash", "nutricash_prepaid", "nyce", "onlineBanking_PL", "paybybank", "paybybank_plaid", "paybybank_plaid_ca", "payme", "payme_pos", "paynow", "paynow_pos", "paypal", "payto", "personal_card", "personal_card_credit", "personal_card_debit", "pix", "pulse", "romcard", "romcard_credit", "romcard_debit", "senff", "senff_credit", "sepadirectdebit", "sodexo", "star", "svs", "swish", "ticket", "todo_giftcard", "trustly", "twint", "twint_pos", "up_brazil", "up_brazil_credit", "up_brazil_debit", "up_brazil_prepaid", "vale_refeicao", "vale_refeicao_prepaid", "valuelink", "vegas_card", "vegas_card_credit", "vegas_card_debit", "vero_card", "vero_card_credit", "vero_card_debit", "vero_card_prepaid", "vipps", "visa", "visadebit", "vpay", "wechatpay", "wechatpay_pos", "wero" ]
             }
           }
         },
@@ -23659,7 +23809,7 @@
           "type" : {
             "type" : "string",
             "description" : "Payment method [variant](https://docs.adyen.com/development-resources/paymentmethodvariant#management-api).\n\nFor payment method variant **cartebancaire**, method-specific details are returned in the [`cartesBancaires`](https://docs.adyen.com/api-explorer/Management/latest/post/merchants/(merchantId)/paymentMethodSettings#responses-200-cartesBancaires) object of the response.",
-            "enum" : [ "abrapetite", "abrapetite_credit", "abrapetite_debit", "abrapetite_prepaid", "accel", "ach", "affirm", "afterpaytouch", "alelo", "alipay", "alipay_hk", "alipay_plus", "alipay_plus_alipay_cn", "alipay_plus_alipay_hk", "alipay_plus_dana", "alipay_plus_gcash", "alipay_plus_kakaopay", "alipay_plus_kplus", "alipay_plus_naverpay", "alipay_plus_rabbitlinepay", "alipay_plus_tosspay", "alipay_plus_touchngo", "alipay_plus_truemoney", "alipay_wap", "amex", "ancv", "applepay", "avancard", "avancard_credit", "avancard_debit", "banese_card", "banese_card_credit", "banese_card_debit", "banese_card_prepaid", "bcmc", "blik", "blik_pos", "boncard", "br_schemes", "carnet", "cartebancaire", "cashapp", "clearpay", "clicktopay", "cooper", "cooper_credit", "cooper_debit", "cooper_food_debit", "cooper_meal_debit", "cooper_prepaid", "cooper_private_credit", "cooper_retail_credit", "credtodos", "credtodos_private_credit", "credtodos_private_debit", "cup", "diners", "directdebit_GB", "discover", "ebanking_FI", "ebt", "eft_directdebit_CA", "eftpos_australia", "elo", "elocredit", "elodebit", "girocard", "givex", "googlepay", "green_card", "green_card_credit", "green_card_debit", "green_card_food_prepaid", "green_card_meal_prepaid", "green_card_prepaid", "hiper", "hipercard", "ideal", "interac_card", "jcb", "klarna", "klarna_account", "klarna_b2b", "klarna_paynow", "le_card", "le_card_credit", "le_card_debit", "maestro", "maestro_usa", "maxifrota", "maxifrota_prepaid", "mbway", "mc", "mcdebit", "mealVoucher_FR", "megaleve", "megaleve_credit", "megaleve_debit", "mobilepay", "multibanco", "nutricash", "nutricash_prepaid", "nyce", "onlineBanking_PL", "paybybank", "paybybank_plaid", "paybybank_plaid_ca", "payme", "payme_pos", "paynow", "paynow_pos", "paypal", "payto", "personal_card", "personal_card_credit", "personal_card_debit", "pix", "pulse", "romcard", "romcard_credit", "romcard_debit", "senff", "senff_credit", "sepadirectdebit", "sodexo", "star", "svs", "swish", "ticket", "todo_giftcard", "trustly", "twint", "twint_pos", "up_brazil", "up_brazil_credit", "up_brazil_debit", "up_brazil_prepaid", "vale_refeicao", "vale_refeicao_prepaid", "valuelink", "vegas_card", "vegas_card_credit", "vegas_card_debit", "vero_card", "vero_card_credit", "vero_card_debit", "vero_card_prepaid", "vipps", "visa", "visadebit", "vpay", "wechatpay", "wechatpay_pos", "wero" ]
+            "enum" : [ "abrapetite", "abrapetite_credit", "abrapetite_debit", "abrapetite_prepaid", "accel", "ach", "affirm", "afterpaytouch", "alelo", "alipay", "alipay_hk", "alipay_plus", "alipay_plus_alipay_cn", "alipay_plus_alipay_hk", "alipay_plus_dana", "alipay_plus_gcash", "alipay_plus_kakaopay", "alipay_plus_kplus", "alipay_plus_naverpay", "alipay_plus_rabbitlinepay", "alipay_plus_tosspay", "alipay_plus_touchngo", "alipay_plus_truemoney", "alipay_wap", "amex", "ancv", "applepay", "avancard", "avancard_credit", "avancard_debit", "banese_card", "banese_card_credit", "banese_card_debit", "banese_card_prepaid", "bcmc", "blik", "blik_pos", "boncard", "br_schemes", "carnet", "cartebancaire", "cashapp", "clearpay", "clicktopay", "cooper", "cooper_credit", "cooper_debit", "cooper_food_debit", "cooper_meal_debit", "cooper_prepaid", "cooper_private_credit", "cooper_retail_credit", "credtodos", "credtodos_private_credit", "credtodos_private_debit", "cup", "diners", "directdebit_AU", "directdebit_GB", "discover", "ebanking_FI", "ebt", "eft_directdebit_CA", "eftpos_australia", "elo", "elocredit", "elodebit", "girocard", "givex", "googlepay", "green_card", "green_card_credit", "green_card_debit", "green_card_food_prepaid", "green_card_meal_prepaid", "green_card_prepaid", "hiper", "hipercard", "ideal", "interac_card", "jcb", "klarna", "klarna_account", "klarna_b2b", "klarna_paynow", "le_card", "le_card_credit", "le_card_debit", "maestro", "maestro_usa", "maxifrota", "maxifrota_prepaid", "mbway", "mc", "mcdebit", "mealVoucher_FR", "megaleve", "megaleve_credit", "megaleve_debit", "mobilepay", "multibanco", "nutricash", "nutricash_prepaid", "nyce", "onlineBanking_PL", "paybybank", "paybybank_plaid", "paybybank_plaid_ca", "payme", "payme_pos", "paynow", "paynow_pos", "paypal", "payto", "personal_card", "personal_card_credit", "personal_card_debit", "pix", "pulse", "romcard", "romcard_credit", "romcard_debit", "senff", "senff_credit", "sepadirectdebit", "sodexo", "star", "svs", "swish", "ticket", "todo_giftcard", "trustly", "twint", "twint_pos", "up_brazil", "up_brazil_credit", "up_brazil_debit", "up_brazil_prepaid", "vale_refeicao", "vale_refeicao_prepaid", "valuelink", "vegas_card", "vegas_card_credit", "vegas_card_debit", "vero_card", "vero_card_credit", "vero_card_debit", "vero_card_prepaid", "vipps", "visa", "visadebit", "vpay", "wechatpay", "wechatpay_pos", "wero" ]
           },
           "valuelink" : {
             "$ref" : "#/components/schemas/ValuelinkInfo",
@@ -23764,15 +23914,15 @@
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
-          "allowRecurring" : {
-            "type" : "boolean",
-            "default" : false,
-            "description" : "Indicates whether to set up Pix Recurring (Pix Automático) instead of standard Pix. The default value is **false**."
-          },
           "allowPayByBank" : {
             "type" : "boolean",
             "default" : false,
             "description" : "Indicates whether to set up Pix Pay by Bank instead of standard Pix. The default value is **false**."
+          },
+          "allowRecurring" : {
+            "type" : "boolean",
+            "default" : false,
+            "description" : "Indicates whether to set up Pix Recurring (Pix Automático) instead of standard Pix. The default value is **false**."
           }
         }
       },
@@ -23780,13 +23930,33 @@
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
-          "allowRecurring" : {
-            "type" : "boolean",
-            "description" : "Indicates whether the Pix payment method is set up as Pix Recurring (Pix Automático) instead of standard Pix."
-          },
           "allowPayByBank" : {
             "type" : "boolean",
             "description" : "Indicates whether the Pix payment method is set up as Pix Pay by Bank instead of standard Pix."
+          },
+          "allowRecurring" : {
+            "type" : "boolean",
+            "description" : "Indicates whether the Pix payment method is set up as Pix Recurring (Pix Automático) instead of standard Pix."
+          }
+        }
+      },
+      "PreAuthorization" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "Indicates whether smart pre-authorization is enabled. When enabled, the terminal checks whether the shopper's card brand supports authorization adjustment before continuing with a pre-authorization request. See [Smart pre-authorization](https://docs.adyen.com/point-of-sale/pre-authorisation/#smart-pre-auth).",
+            "nullable" : true
+          },
+          "excludedFundingSources" : {
+            "type" : "array",
+            "description" : "The card types that you do not want to accept for a pre-authorization, because of their funding source. For example, `[\"debit\", \"prepaid\"]`.\n\nPossible values:\n* **debit**: excludes debit cards from pre-authorization.\n* **prepaid**: excludes prepaid cards from pre-authorization.\n\nSend **null** or an empty array (`[]`) to reset this setting and restore any value inherited from a higher configuration level.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "debit", "prepaid" ]
+            },
+            "nullable" : true
           }
         }
       },
@@ -24616,7 +24786,16 @@
           },
           "merchantReference" : {
             "type" : "string",
-            "description" : "The merchant reference to be sent with every transaction when the terminal is in standalone mode. Used for reconciliation.\n\nThis property also accepts one or more variables as input, together with plain text. When this property reaches the terminal, the terminal replaces the variables with the values that apply to it. For the list of allowed variables, see [Configure the merchant reference](https://docs.adyen.com/point-of-sale/standalone/standalone-build/set-up-standalone#configure-merchant-reference).\n"
+            "description" : "The merchant reference to be sent with every transaction that is initiated from a standalone payment terminal. Used for reconciliation.\n\nThis parameter accepts one or more variables as input, together with plain text. The terminal replaces the variables with the values that apply at the time of the transaction. For the list of allowed variables, see [Configure the merchant reference](https://docs.adyen.com/point-of-sale/standalone/standalone-build/set-up-standalone#configure-merchant-reference).\n\nIf you do not set a custom reference, the terminal uses the current timestamp as the merchant reference."
+          },
+          "showMerchantReference" : {
+            "type" : "boolean",
+            "description" : "Indicates whether a standalone payment terminal shows the merchant reference on the last screen of the transaction flow.",
+            "nullable" : true
+          },
+          "showStandalonePaymentButton" : {
+            "type" : "boolean",
+            "description" : "Indicates whether a standalone payment terminal shows a button to start a payment."
           }
         }
       },
@@ -25058,7 +25237,7 @@
           },
           "firmwareVersion" : {
             "type" : "string",
-            "description" : "The software release currently in use on the terminal."
+            "description" : "The software release currently in use on the terminal. For NYC1 card readers, this is the vendor-reported card reader firmware version instead of an Adyen software release."
           },
           "iccid" : {
             "type" : "string",
@@ -25603,6 +25782,24 @@
           }
         }
       },
+      "TransactionLimits" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "maxAmount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The maximum amount that the terminal accepts for a transaction, specified in [minor units](https://docs.adyen.com/development-resources/currency-codes) of the processing currency. Must be greater than `minAmount`. Minimum value: 0, maximum value: 999999999. Example: **100000** for EUR 1000.00.",
+            "nullable" : true
+          },
+          "minAmount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The minimum amount that the terminal accepts for a transaction, specified in [minor units](https://docs.adyen.com/development-resources/currency-codes) of the processing currency. Must be less than `maxAmount`. Minimum value: 0, maximum value: 999999999. Example: **100** for EUR 1.00.",
+            "nullable" : true
+          }
+        }
+      },
       "TwintInfo" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -25739,6 +25936,10 @@
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
+          "accountAccess" : {
+            "$ref" : "#/components/schemas/AccountAccess",
+            "description" : "The company, merchant account, and account group access for the user. Replaces all of the user's existing access. Include all three fields. An empty list removes all assignments of that type. If the request leaves the user with no access, it returns HTTP **422**. If you already use `associatedMerchantAccounts` and `accountGroups`, you can keep using them, but do not combine them with this object."
+          },
           "accountGroups" : {
             "type" : "array",
             "description" : "The list of [account groups](https://docs.adyen.com/account/account-structure#account-groups) associated with this user.",
@@ -25752,7 +25953,7 @@
           },
           "associatedMerchantAccounts" : {
             "type" : "array",
-            "description" : "The list of [merchant accounts](https://docs.adyen.com/account/account-structure#merchant-accounts) to associate the user with.",
+            "description" : "The list of [merchant accounts](https://docs.adyen.com/account/account-structure#merchant-accounts) to associate the user with. Replaces the explicit merchant assignments. When omitted, existing merchant assignments remain unchanged. An empty list removes explicit merchant assignments. This field does not change company assignments.",
             "items" : {
               "type" : "string"
             }
@@ -26423,10 +26624,6 @@
             "type" : "string",
             "description" : "PIN Support. For ecommerce, PIN is required.",
             "enum" : [ "PIN", "NO PIN" ]
-          },
-          "terminalId" : {
-            "type" : "string",
-            "description" : "Terminal ID"
           }
         },
         "required" : [ "authorisationMid", "pinSupport" ]
@@ -26447,10 +26644,6 @@
             "type" : "string",
             "description" : "PIN Support. For ecommerce, PIN is required.",
             "enum" : [ "PIN", "NO PIN" ]
-          },
-          "terminalId" : {
-            "type" : "string",
-            "description" : "Terminal ID"
           }
         }
       },
@@ -26490,6 +26683,30 @@
           "transactionDescription" : {
             "$ref" : "#/components/schemas/TransactionDescriptionResponseInfo",
             "description" : "Information regarding the transaction description."
+          }
+        }
+      },
+      "Volume" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "contactless" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Not supported on Android payment terminals. The volume of contactless sounds, such as the beep when a shopper taps a card or digital wallet on the contactless reader, expressed as a percentage. By default, the volume is 70. Minimum value: 25, maximum value: 100.",
+            "nullable" : true
+          },
+          "error" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Not supported on Android payment terminals. The volume of error sounds, such as system errors or failed transactions, expressed as a percentage. By default, the volume is 80. Minimum value: 25, maximum value: 100.",
+            "nullable" : true
+          },
+          "normal" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The volume of sounds for normal use, such as keypad beeps and transaction confirmation sounds, expressed as a percentage. On Android payment terminals, this volume also applies to error and contactless sounds. By default, the volume is 80. Minimum value: 25, maximum value: 100.",
+            "nullable" : true
           }
         }
       },
@@ -31490,6 +31707,159 @@
           },
           "hardware" : {
             "displayMaximumBackLight" : 75
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-account-group-only" : {
+        "summary" : "Replace access with account group access only",
+        "description" : "Include all three `accountAccess` fields. An empty list removes all assignments of that type. The user's profile and roles do not change. You can only assign the company, merchant accounts, and account groups that your API credential has access to.",
+        "value" : {
+          "accountAccess" : {
+            "company" : false,
+            "merchantAccounts" : [ ],
+            "accountGroups" : [ "YOUR_ACCOUNT_GROUP" ]
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-account-group-only-200" : {
+        "summary" : "Access replaced with account group access only",
+        "description" : "`accountAccess` shows the company, merchant accounts, and account groups assigned directly to the user. `associatedMerchantAccounts` also includes merchant accounts from account groups, and leaves out merchant accounts that company access covers.",
+        "value" : {
+          "id" : "S2-5C334C6770",
+          "name" : {
+            "firstName" : "John",
+            "lastName" : "Smith"
+          },
+          "email" : "john.smith@example.com",
+          "timeZoneCode" : "Europe/Amsterdam",
+          "username" : "johnsmith",
+          "roles" : [ "Merchant standard role", "Merchant admin" ],
+          "active" : true,
+          "_links" : {
+            "self" : {
+              "href" : "https://management-test.adyen.com/v1/companies/YOUR_COMPANY_ACCOUNT/users/S2-5C334C6770"
+            }
+          },
+          "associatedMerchantAccounts" : [ "YOUR_MERCHANT_ACCOUNT" ],
+          "accountGroups" : [ "YOUR_ACCOUNT_GROUP" ],
+          "accountAccess" : {
+            "company" : false,
+            "merchantAccounts" : [ ],
+            "accountGroups" : [ "YOUR_ACCOUNT_GROUP" ]
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-company-and-merchant" : {
+        "summary" : "Replace access with company and merchant account access",
+        "description" : "Include all three `accountAccess` fields. An empty list removes all assignments of that type. The user's profile and roles do not change. You can only assign the company, merchant accounts, and account groups that your API credential has access to.",
+        "value" : {
+          "accountAccess" : {
+            "company" : true,
+            "merchantAccounts" : [ "YOUR_MERCHANT_ACCOUNT" ],
+            "accountGroups" : [ ]
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-company-and-merchant-200" : {
+        "summary" : "Access replaced with company and merchant account access",
+        "description" : "`accountAccess` shows the company, merchant accounts, and account groups assigned directly to the user. `associatedMerchantAccounts` also includes merchant accounts from account groups, and leaves out merchant accounts that company access covers.",
+        "value" : {
+          "id" : "S2-5C334C6770",
+          "name" : {
+            "firstName" : "John",
+            "lastName" : "Smith"
+          },
+          "email" : "john.smith@example.com",
+          "timeZoneCode" : "Europe/Amsterdam",
+          "username" : "johnsmith",
+          "roles" : [ "Merchant standard role", "Merchant admin" ],
+          "active" : true,
+          "_links" : {
+            "self" : {
+              "href" : "https://management-test.adyen.com/v1/companies/YOUR_COMPANY_ACCOUNT/users/S2-5C334C6770"
+            }
+          },
+          "associatedMerchantAccounts" : [ ],
+          "accountAccess" : {
+            "company" : true,
+            "merchantAccounts" : [ "YOUR_MERCHANT_ACCOUNT" ],
+            "accountGroups" : [ ]
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-company-only" : {
+        "summary" : "Replace access with company access only",
+        "description" : "Include all three `accountAccess` fields. An empty list removes all assignments of that type. The user's profile and roles do not change. You can only assign the company, merchant accounts, and account groups that your API credential has access to.",
+        "value" : {
+          "accountAccess" : {
+            "company" : true,
+            "merchantAccounts" : [ ],
+            "accountGroups" : [ ]
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-company-only-200" : {
+        "summary" : "Access replaced with company access only",
+        "description" : "`accountAccess` shows the company, merchant accounts, and account groups assigned directly to the user. `associatedMerchantAccounts` also includes merchant accounts from account groups, and leaves out merchant accounts that company access covers.",
+        "value" : {
+          "id" : "S2-5C334C6770",
+          "name" : {
+            "firstName" : "John",
+            "lastName" : "Smith"
+          },
+          "email" : "john.smith@example.com",
+          "timeZoneCode" : "Europe/Amsterdam",
+          "username" : "johnsmith",
+          "roles" : [ "Merchant standard role", "Merchant admin" ],
+          "active" : true,
+          "_links" : {
+            "self" : {
+              "href" : "https://management-test.adyen.com/v1/companies/YOUR_COMPANY_ACCOUNT/users/S2-5C334C6770"
+            }
+          },
+          "associatedMerchantAccounts" : [ ],
+          "accountAccess" : {
+            "company" : true,
+            "merchantAccounts" : [ ],
+            "accountGroups" : [ ]
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-merchant-only" : {
+        "summary" : "Replace access with merchant account access only",
+        "description" : "Get the user's current `accountAccess`, set `company` to **false**, and send the complete object, including the merchant account to keep. You must include all three fields.",
+        "value" : {
+          "accountAccess" : {
+            "company" : false,
+            "merchantAccounts" : [ "YOUR_MERCHANT_ACCOUNT" ],
+            "accountGroups" : [ ]
+          }
+        }
+      },
+      "patch-companies-companyId-users-userId-replace-access-merchant-only-200" : {
+        "summary" : "Access replaced with merchant account access only",
+        "description" : "`accountAccess` shows the company, merchant accounts, and account groups assigned directly to the user. `associatedMerchantAccounts` also includes merchant accounts from account groups, and leaves out merchant accounts that company access covers.",
+        "value" : {
+          "id" : "S2-5C334C6770",
+          "name" : {
+            "firstName" : "John",
+            "lastName" : "Smith"
+          },
+          "email" : "john.smith@example.com",
+          "timeZoneCode" : "Europe/Amsterdam",
+          "username" : "johnsmith",
+          "roles" : [ "Merchant standard role", "Merchant admin" ],
+          "active" : true,
+          "_links" : {
+            "self" : {
+              "href" : "https://management-test.adyen.com/v1/companies/YOUR_COMPANY_ACCOUNT/users/S2-5C334C6770"
+            }
+          },
+          "associatedMerchantAccounts" : [ "YOUR_MERCHANT_ACCOUNT" ],
+          "accountAccess" : {
+            "company" : false,
+            "merchantAccounts" : [ "YOUR_MERCHANT_ACCOUNT" ],
+            "accountGroups" : [ ]
           }
         }
       },

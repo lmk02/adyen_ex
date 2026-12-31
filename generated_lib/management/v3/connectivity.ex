@@ -4,11 +4,12 @@ defmodule AdyenEx.Management.V3.Connectivity do
   """
 
   @type t :: %__MODULE__{
+          sim2Apn: String.t() | nil,
           simcardStatus: String.t() | nil,
           terminalIPAddressURL: AdyenEx.Management.V3.EventUrl.t() | nil
         }
 
-  defstruct [:simcardStatus, :terminalIPAddressURL]
+  defstruct [:sim2Apn, :simcardStatus, :terminalIPAddressURL]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -16,6 +17,7 @@ defmodule AdyenEx.Management.V3.Connectivity do
 
   def __fields__(:t) do
     [
+      sim2Apn: :string,
       simcardStatus: {:enum, ["ACTIVATED", "INVENTORY"]},
       terminalIPAddressURL: {AdyenEx.Management.V3.EventUrl, :t}
     ]

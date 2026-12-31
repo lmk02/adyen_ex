@@ -23,7 +23,7 @@ defmodule AdyenEx.BalancePlatform.V2.BalancePlatformConfiguration do
           updatedAt: DateTime.t() | nil,
           userSettlementDelay: integer,
           userSettlementTime: String.t(),
-          userSettlementTimeZone: String.t()
+          userSettlementTimeZone: String.t() | nil
         }
 
   defstruct [
