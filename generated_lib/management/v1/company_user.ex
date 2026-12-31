@@ -5,6 +5,7 @@ defmodule AdyenEx.Management.V1.CompanyUser do
 
   @type t :: %__MODULE__{
           _links: AdyenEx.Management.V1.Links.t() | nil,
+          accountAccess: AdyenEx.Management.V1.AccountAccess.t() | nil,
           accountGroups: [String.t()] | nil,
           active: boolean | nil,
           apps: [String.t()] | nil,
@@ -19,6 +20,7 @@ defmodule AdyenEx.Management.V1.CompanyUser do
 
   defstruct [
     :_links,
+    :accountAccess,
     :accountGroups,
     :active,
     :apps,
@@ -38,6 +40,7 @@ defmodule AdyenEx.Management.V1.CompanyUser do
   def __fields__(:t) do
     [
       _links: {AdyenEx.Management.V1.Links, :t},
+      accountAccess: {AdyenEx.Management.V1.AccountAccess, :t},
       accountGroups: [:string],
       active: :boolean,
       apps: [:string],

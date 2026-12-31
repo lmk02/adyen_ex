@@ -243,6 +243,7 @@ defmodule AdyenEx.Management.V1.PaymentMethodSetupInfo do
            "credtodos_private_debit",
            "cup",
            "diners",
+           "directdebit_AU",
            "directdebit_GB",
            "discover",
            "ebanking_FI",

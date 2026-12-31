@@ -4,7 +4,9 @@ defmodule AdyenEx.Management.V3.Terminal do
   """
 
   @type t :: %__MODULE__{
+          applicationFirmwareVersion: String.t() | nil,
           assignment: AdyenEx.Management.V3.TerminalAssignment.t() | nil,
+          bluetoothFirmwareVersion: String.t() | nil,
           cloudDeviceApiEndpoint: String.t() | nil,
           connectivity: AdyenEx.Management.V3.TerminalConnectivity.t() | nil,
           countryCode: String.t() | nil,
@@ -19,7 +21,9 @@ defmodule AdyenEx.Management.V3.Terminal do
         }
 
   defstruct [
+    :applicationFirmwareVersion,
     :assignment,
+    :bluetoothFirmwareVersion,
     :cloudDeviceApiEndpoint,
     :connectivity,
     :countryCode,
@@ -39,7 +43,9 @@ defmodule AdyenEx.Management.V3.Terminal do
 
   def __fields__(:t) do
     [
+      applicationFirmwareVersion: :string,
       assignment: {AdyenEx.Management.V3.TerminalAssignment, :t},
+      bluetoothFirmwareVersion: :string,
       cloudDeviceApiEndpoint: :string,
       connectivity: {AdyenEx.Management.V3.TerminalConnectivity, :t},
       countryCode: :string,

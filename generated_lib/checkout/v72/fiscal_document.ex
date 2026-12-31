@@ -1,9 +1,9 @@
-defmodule AdyenEx.BalancePlatform.V1.EntityReference do
+defmodule AdyenEx.Checkout.V72.FiscalDocument do
   @moduledoc """
-  Provides struct and type for a EntityReference
+  Provides struct and type for a FiscalDocument
   """
 
-  @type t :: %__MODULE__{id: String.t() | nil}
+  @type t :: %__MODULE__{id: String.t()}
 
   defstruct [:id]
 

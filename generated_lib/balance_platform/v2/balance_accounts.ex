@@ -178,4 +178,36 @@ defmodule AdyenEx.BalancePlatform.V2.BalanceAccounts do
       opts: opts
     })
   end
+
+  @doc """
+  Close the current sales day for a balance account
+
+  Closes the current sales day for a balance account. Transactions captured after the close are included in the settlement batch of the next sales day.
+  """
+  @spec post_balance_accounts_balance_account_id_close_sales_day(
+          balanceAccountId :: String.t(),
+          opts :: keyword
+        ) ::
+          {:ok, AdyenEx.BalancePlatform.V2.CloseSalesDayResponse.t()}
+          | {:error, AdyenEx.BalancePlatform.V2.DefaultErrorResponseEntity.t()}
+  def post_balance_accounts_balance_account_id_close_sales_day(balanceAccountId, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [balanceAccountId: balanceAccountId],
+      call:
+        {AdyenEx.BalancePlatform.V2.BalanceAccounts,
+         :post_balance_accounts_balance_account_id_close_sales_day},
+      url: "/balanceAccounts/#{balanceAccountId}/closeSalesDay",
+      method: :post,
+      response: [
+        {200, {AdyenEx.BalancePlatform.V2.CloseSalesDayResponse, :t}},
+        {401, {AdyenEx.BalancePlatform.V2.DefaultErrorResponseEntity, :t}},
+        {404, {AdyenEx.BalancePlatform.V2.DefaultErrorResponseEntity, :t}},
+        {422, {AdyenEx.BalancePlatform.V2.DefaultErrorResponseEntity, :t}},
+        {500, {AdyenEx.BalancePlatform.V2.DefaultErrorResponseEntity, :t}}
+      ],
+      opts: opts
+    })
+  end
 end

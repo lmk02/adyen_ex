@@ -6,11 +6,10 @@ defmodule AdyenEx.Management.V3.ValuelinkResponseInfo do
   @type t :: %__MODULE__{
           alternateMerchantNumber: String.t() | nil,
           authorisationMid: String.t() | nil,
-          pinSupport: String.t() | nil,
-          terminalId: String.t() | nil
+          pinSupport: String.t() | nil
         }
 
-  defstruct [:alternateMerchantNumber, :authorisationMid, :pinSupport, :terminalId]
+  defstruct [:alternateMerchantNumber, :authorisationMid, :pinSupport]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -20,8 +19,7 @@ defmodule AdyenEx.Management.V3.ValuelinkResponseInfo do
     [
       alternateMerchantNumber: :string,
       authorisationMid: :string,
-      pinSupport: {:enum, ["PIN", "NO PIN"]},
-      terminalId: :string
+      pinSupport: {:enum, ["PIN", "NO PIN"]}
     ]
   end
 end

@@ -20,7 +20,7 @@ defmodule AdyenEx.Management.V1.KlarnaResponseInfo do
     [
       autoCapture: :boolean,
       disputeEmail: :string,
-      region: {:enum, ["AU", "CH", "EU", "NA"]},
+      region: {:enum, ["AU", "CA", "CH", "EU", "NA", "US"]},
       supportEmail: :string
     ]
   end

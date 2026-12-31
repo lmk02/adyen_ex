@@ -248,7 +248,7 @@ defmodule AdyenEx.Management.V1.DonationCampaigns do
     * `searchTerm`: A query to return nonprofit organizations for, maximum 100 characters. For example, `&searchTerm=clean%20water`.
     * `pageNumber`: The number of the page to fetch.
     * `pageSize`: The number of items to have on a page, maximum 100. The default is 10 items on a page.
-    * `goal`: One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: `unsdg_<number>`, for example, `&goal=unsdg_6&goal=unsdg_2`.
+    * `goal`: One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: `unsdg_<number>`, for example, `?goal=unsdg_6,unsdg_2`.
 
   ## Request Body
 
